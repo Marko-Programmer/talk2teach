@@ -205,7 +205,7 @@ Validation annotations are shown in brackets. All strings are trimmed by the bac
   "userId": 3, "teacherId": 1, "email": "...", "fullName": "Марія Петренко", "phone": null,
   "subjects": ["Математика", "Алгебра"], "classrooms": ["214"], "homeroomClass": "7-А"
 }
-// TeacherUpdateRequest — all optional; lists replace the whole collection
+// TeacherUpdateRequest — all optional (null = unchanged); lists replace the whole collection; "" clears phone / homeroomClass
 { "fullName": "...", "phone": "...", "subjects": ["..."], "classrooms": ["..."], "homeroomClass": "7-А" }
 
 // TeacherSummaryResponse (what parents see — no e-mail, no phone)

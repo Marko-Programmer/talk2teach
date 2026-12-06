@@ -2,12 +2,13 @@ package com.marko.talk2teach.mapper;
 
 import com.marko.talk2teach.dto.teacher.TeacherInfoResponse;
 import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
-import com.marko.talk2teach.dto.teacher.TeacherRegisterRequest;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.model.TeacherProfile;
 import com.marko.talk2teach.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -16,21 +17,6 @@ public class TeacherMapper {
     private final UserMapper userMapper;
 
     // Request
-
-    public TeacherProfile toTeacherProfile(TeacherRegisterRequest request, User existingUser) {
-
-        existingUser.setFullName(request.fullName());
-        existingUser.setPhone(request.phone());
-
-        TeacherProfile teacherProfile = new TeacherProfile();
-        teacherProfile.setUser(existingUser);
-
-        teacherProfile.setClassrooms(request.classRoom());
-        teacherProfile.setSubjects(request.subjects());
-        teacherProfile.setHomeroomClass(request.homeroomClass());
-
-        return teacherProfile;
-    }
 
 
     public void updateTeacherFromRequest(TeacherProfile existingProfile, TeacherUpdateRequest request) {
@@ -44,13 +30,10 @@ public class TeacherMapper {
             if (request.phone() != null && !request.phone().isBlank()) {
                 user.setPhone(request.phone());
             }
-            if (request.email() != null && !request.email().isBlank()) {
-                user.setEmail(request.email());
-            }
         }
 
-        if (request.classRoom() != null) {
-            existingProfile.setClassrooms(request.classRoom());
+        if (request.classrooms() != null) {
+            existingProfile.setClassrooms(request.classrooms());
         }
 
         if (request.subjects() != null) {
@@ -68,14 +51,12 @@ public class TeacherMapper {
     public TeacherProfileResponse toTeacherProfileResponse(TeacherProfile teacherProfile) {
         return new TeacherProfileResponse(
                 teacherProfile.getUser().getId(),
-
                 teacherProfile.getId(),
-                teacherProfile.getUser().getFullName(),
                 teacherProfile.getUser().getEmail(),
+                teacherProfile.getUser().getFullName(),
                 teacherProfile.getUser().getPhone(),
-
-                teacherProfile.getClassrooms(),
-                teacherProfile.getSubjects(),
+                List.copyOf(teacherProfile.getSubjects()),
+                List.copyOf(teacherProfile.getClassrooms()),
                 teacherProfile.getHomeroomClass()
         );
     }

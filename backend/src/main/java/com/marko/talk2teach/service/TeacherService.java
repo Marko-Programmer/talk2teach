@@ -3,7 +3,6 @@ package com.marko.talk2teach.service;
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
 import com.marko.talk2teach.dto.teacher.TeacherInfoResponse;
 import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
-import com.marko.talk2teach.dto.teacher.TeacherRegisterRequest;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
 import com.marko.talk2teach.exception.ApiException;
@@ -14,11 +13,9 @@ import com.marko.talk2teach.mapper.TimeSlotMapper;
 import com.marko.talk2teach.model.Meeting;
 import com.marko.talk2teach.model.TeacherProfile;
 import com.marko.talk2teach.model.TimeSlot;
-import com.marko.talk2teach.model.User;
 import com.marko.talk2teach.repository.MeetingRepository;
 import com.marko.talk2teach.repository.TeacherRepository;
 import com.marko.talk2teach.repository.TimeSlotRepository;
-import com.marko.talk2teach.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,8 +30,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TeacherService {
 
-    private final UserRepository userRepository;
-
     private final TeacherRepository teacherRepository;
     private final TeacherMapper teacherMapper;
 
@@ -45,18 +40,6 @@ public class TeacherService {
     private final MeetingMapper meetingMapper;
 
     private final Clock clock;
-
-    // Create
-
-    @Transactional
-    public TeacherProfileResponse createTeacher(TeacherRegisterRequest request, Long userId) {
-        User existingUser = userRepository.getById(userId);
-
-        TeacherProfile teacherProfile = teacherMapper.toTeacherProfile(request, existingUser);
-        existingUser.setUpdatedAt(LocalDateTime.now(clock));
-
-        return teacherMapper.toTeacherProfileResponse(teacherRepository.save(teacherProfile));
-    }
 
     // Read
 
@@ -125,4 +108,4 @@ public class TeacherService {
         return teacherMapper.toTeacherProfileResponse(existingProfile);
     }
 
-}
+}

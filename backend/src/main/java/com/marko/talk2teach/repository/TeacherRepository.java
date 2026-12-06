@@ -22,4 +22,10 @@ public interface TeacherRepository extends JpaRepository<TeacherProfile, Long> {
     );
 
     Optional<TeacherProfile> findByUserId(Long userId);
-}
+
+    /** BR-09: is the class group already led by an active teacher? */
+    boolean existsByHomeroomClassAndUserActiveTrue(String homeroomClass);
+
+    /** BR-09, same check while editing: the teacher being edited does not count. */
+    boolean existsByHomeroomClassAndUserActiveTrueAndIdNot(String homeroomClass, Long teacherId);
+}
