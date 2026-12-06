@@ -14,13 +14,16 @@ Talk2Teach is built by one person. The process is deliberately light, but every 
 
 ## 2. Board
 
-GitHub Projects board "Talk2Teach" (Board layout) with the `Status` columns:
+One GitHub Projects board "Talk2Teach", linked to the repository, with the `Status` columns:
 
-`Todo` → `In progress` (max 2) → `Review` → `Done`
+`Backlog` → `Ready` (clear and ≤ 1 day) → `In Progress` (max 2) → `In Review` (PR open) → `Done`
 
 - **Sprint** = GitHub milestone (`Sprint 0 — Cleanup` … `Sprint 5 — Hardening, UAT, go-live`); one saved view per sprint, filtered by milestone.
 - **Labels:** area `backend` / `frontend` / `devops` / `docs`; type `story` / `foundation` / `gap`; size `size:S` (≤ 2 h), `size:M` (≤ 5 h), `size:L` (≤ 1 day — split anything bigger). Later: `bug`, `uat`, `pkg-nn`.
-- Issue titles start with the task ID from [12 §7](12-roadmap.md#7-task-breakdown-per-user-story-be--fe), e.g. `US-06-BE-2 …`.
+- **Issue titles** are short and say what is built:
+  - story tasks: `US-nn [BE] …` / `US-nn [FE] …`, e.g. `US-06 [BE] Book a slot (rules + no double booking)`;
+  - other tasks: `[BE] …`, `[FE] …`, `[OPS] …`, `[QA] …`, `[DOCS] …`, e.g. `[OPS] Backend CI on GitHub Actions`.
+- The **task ID** from [12 §7](12-roadmap.md#7-task-breakdown-per-user-story-be--fe) (e.g. `US-06-BE-2`, `F-BE-4`) is the first line of the issue description: `Task ID: …`.
 
 ## 3. Issue templates
 
@@ -40,10 +43,10 @@ Steps / Expected / Actual / Environment (prod, demo, local) / Screenshot
 
 ## 4. Working loop for one issue
 
-1. Move the issue to *In progress*, create branch `feature/US-nn-<short-name>` (or `feature/<task-id>-<short-name>` for F-/OPS- tasks).
+1. Move the issue to *In Progress*, create branch `feature/US-nn-<short-name>` (or `feature/<task-id>-<short-name>` for F-/OPS- tasks, e.g. `feature/F-BE-1-config`).
 2. Implement code + tests + doc changes, guided by the linked doc sections.
-3. Run it locally (`docker compose up`, Swagger or UI), reads the diff, asks questions.
-4. Open PR with the template; CI runs.
+3. Run it locally (`.\mvnw verify`, Swagger or UI) and read the diff.
+4. Open the PR, move the card to *In Review*; CI runs.
 5. Self-review with the checklist below; squash-merge.
 6. Close the issue (PR description: `Closes #n`).
 
