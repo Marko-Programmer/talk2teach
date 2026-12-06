@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,18 +25,20 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Admin creates and edits staff accounts (FR-ADM-01, FR-ADM-02; docs/09 TC-40, TC-41). */
+/** Admin creates and edits staff accounts, resets passwords (FR-ADM-01, -02, -04; docs/09 TC-40…TC-42). */
 @Transactional
 class AdminControllerTest extends IntegrationTest {
 
     @Autowired
     private TeacherRepository teacherRepository;
 
+    private User admin;
     private String adminToken;
 
     @BeforeEach
     void setUp() {
-        adminToken = bearer(save(TestUsers.admin()));
+        admin = save(TestUsers.admin());
+        adminToken = bearer(admin);
     }
 
     // ===== Create teacher =====
@@ -172,6 +175,51 @@ class AdminControllerTest extends IntegrationTest {
 
         adminPatch("/admin/teachers/" + parent.getId(), "{}")
                 .andExpect(status().isNotFound());
+    }
+
+    // ===== Reset password (US-11) =====
+
+    @Test
+    @DisplayName("TC-42: reset password: old one fails, temporary works and must be changed; lock is lifted")
+    void resetPassword_whenValid_replacesPasswordAndUnlocks() throws Exception {
+        User user = TestUsers.parent();
+        user.setFailedLoginCount(5);
+        user.setLockedUntil(LocalDateTime.now().plusYears(1));
+        save(user);
+
+        String response = adminPost("/admin/users/" + user.getId() + "/reset-password", "")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(user.getId()))
+                .andExpect(jsonPath("$.email").value(user.getEmail()))
+                .andReturn().getResponse().getContentAsString();
+        String temporaryPassword = JsonPath.read(response, "$.temporaryPassword");
+
+        login(user.getEmail(), TestUsers.PASSWORD).andExpect(status().isUnauthorized());
+        login(user.getEmail(), temporaryPassword)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.mustChangePassword").value(true));
+    }
+
+    @Test
+    @DisplayName("FR-ADM-04: admin cannot reset their own password (uses change password instead)")
+    void resetPassword_whenOwnAccount_returns400() throws Exception {
+        adminPost("/admin/users/" + admin.getId() + "/reset-password", "")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"));
+    }
+
+    @Test
+    @DisplayName("FR-ADM-04: reset password of an unknown user returns 404 NOT_FOUND")
+    void resetPassword_whenUserUnknown_returns404() throws Exception {
+        adminPost("/admin/users/999999/reset-password", "")
+                .andExpect(status().isNotFound());
+    }
+
+    private ResultActions login(String email, String password) throws Exception {
+        return mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email": "%s", "password": "%s"}
+                        """.formatted(email, password)));
     }
 
     // ===== helpers =====

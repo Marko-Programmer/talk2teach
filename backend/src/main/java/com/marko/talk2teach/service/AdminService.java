@@ -125,6 +125,36 @@ public class AdminService {
         return teacherMapper.toTeacherProfileResponse(profile);
     }
 
+    /**
+     * FR-ADM-04: gives any user a new temporary password that must be changed at next login (BR-08).
+     * Also lifts a login lock (BR-07): the user usually asks for a reset because they cannot log in.
+     * An admin changes their own password via /auth/change-password instead.
+     */
+    @Transactional
+    public StaffCreatedResponse resetPassword(Long actingAdminId, Long userId) {
+        // Load
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User not found"));
+
+        // Business rules
+        if (user.getId().equals(actingAdminId)) {
+            throw new ApiException(ErrorCode.BUSINESS_RULE_VIOLATION,
+                    "Use change password for your own account");
+        }
+
+        // Change
+        String temporaryPassword = TemporaryPasswords.generate();
+        user.setPasswordHash(passwordEncoder.encode(temporaryPassword));
+        user.setMustChangePassword(true);
+        user.setFailedLoginCount(0);
+        user.setLockedUntil(null);
+        user.setUpdatedAt(LocalDateTime.now(clock));
+        log.info("Password reset by admin, userId={}", user.getId());
+
+        // Map
+        return new StaffCreatedResponse(user.getId(), user.getEmail(), temporaryPassword);
+    }
+
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers(Role role) {
         if (role != null) {
