@@ -6,7 +6,8 @@ import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
 import com.marko.talk2teach.dto.teacher.TeacherRegisterRequest;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
-import com.marko.talk2teach.exception.ResourceNotFoundException;
+import com.marko.talk2teach.exception.ApiException;
+import com.marko.talk2teach.exception.ErrorCode;
 import com.marko.talk2teach.mapper.MeetingMapper;
 import com.marko.talk2teach.mapper.TeacherMapper;
 import com.marko.talk2teach.mapper.TimeSlotMapper;
@@ -71,7 +72,7 @@ public class TeacherService {
     @Transactional(readOnly = true)
     public TeacherInfoResponse getTeacherById(Long teacherId) {
         TeacherProfile teacherProfile = teacherRepository.findById(teacherId)
-                .orElseThrow(() -> new ResourceNotFoundException("Teacher with ID " + teacherId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with ID " + teacherId + " not found"));
 
         return teacherMapper.toTeacherInfoResponse(teacherProfile);
     }
@@ -79,7 +80,7 @@ public class TeacherService {
     @Transactional(readOnly = true)
     public TeacherProfileResponse getMyProfile(Long userId) {
         TeacherProfile teacherProfile = teacherRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Teacher with User ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with User ID " + userId + " not found"));
 
         return teacherMapper.toTeacherProfileResponse(teacherProfile);
     }
@@ -116,7 +117,7 @@ public class TeacherService {
     @Transactional
     public TeacherProfileResponse updateTeacher(Long userId, TeacherUpdateRequest request) {
         TeacherProfile existingProfile = teacherRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Teacher with User ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with User ID " + userId + " not found"));
 
         teacherMapper.updateTeacherFromRequest(existingProfile, request);
         existingProfile.getUser().setUpdatedAt(LocalDateTime.now(clock));

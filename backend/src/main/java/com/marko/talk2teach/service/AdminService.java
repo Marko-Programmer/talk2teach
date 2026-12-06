@@ -2,7 +2,8 @@ package com.marko.talk2teach.service;
 
 import com.marko.talk2teach.dto.user.UserCreateRequest;
 import com.marko.talk2teach.dto.user.UserResponse;
-import com.marko.talk2teach.exception.ResourceNotFoundException;
+import com.marko.talk2teach.exception.ApiException;
+import com.marko.talk2teach.exception.ErrorCode;
 import com.marko.talk2teach.mapper.UserMapper;
 import com.marko.talk2teach.model.Role;
 import com.marko.talk2teach.model.User;
@@ -49,7 +50,7 @@ public class AdminService {
     @Transactional
     public String deleteUser(Long userId) {
         User user = userRepository.findById(userId).
-                orElseThrow(() -> new ResourceNotFoundException("User with ID " + userId + " not found"));
+                orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User with ID " + userId + " not found"));
 
         userRepository.delete(user);
         return "User with ID " + userId + " was deleted successfully";

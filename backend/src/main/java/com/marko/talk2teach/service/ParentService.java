@@ -5,7 +5,8 @@ import com.marko.talk2teach.dto.parent.ParentInfoResponse;
 import com.marko.talk2teach.dto.parent.ParentProfileResponse;
 import com.marko.talk2teach.dto.parent.ParentRegisterRequest;
 import com.marko.talk2teach.dto.parent.ParentUpdateRequest;
-import com.marko.talk2teach.exception.ResourceNotFoundException;
+import com.marko.talk2teach.exception.ApiException;
+import com.marko.talk2teach.exception.ErrorCode;
 import com.marko.talk2teach.mapper.MeetingMapper;
 import com.marko.talk2teach.mapper.ParentMapper;
 import com.marko.talk2teach.model.Meeting;
@@ -42,7 +43,7 @@ public class ParentService {
     @Transactional
     public ParentProfileResponse createParent(ParentRegisterRequest request, Long userId) {
         User existingUser = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User with ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User with ID " + userId + " not found"));
 
         ParentProfile parentProfile = parentMapper.toParentProfile(request, existingUser);
         existingUser.setUpdatedAt(LocalDateTime.now(clock));
@@ -55,7 +56,7 @@ public class ParentService {
     @Transactional(readOnly = true)
     public ParentInfoResponse getParentById(Long parentId) {
         ParentProfile parentProfile = parentRepository.findById(parentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Parent with ID " + parentId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Parent with ID " + parentId + " not found"));
 
         return parentMapper.toParentInfoResponse(parentProfile);
     }
@@ -63,7 +64,7 @@ public class ParentService {
     @Transactional(readOnly = true)
     public ParentProfileResponse getMyProfile(Long userId) {
         ParentProfile parentProfile = parentRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Parent with User ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Parent with User ID " + userId + " not found"));
 
         return parentMapper.toParentProfileResponse(parentProfile);
     }
@@ -82,7 +83,7 @@ public class ParentService {
     @Transactional
     public ParentProfileResponse updateParent(Long userId, ParentUpdateRequest request) {
         ParentProfile existingProfile = parentRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Parent with User ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Parent with User ID " + userId + " not found"));
 
         parentMapper.updateParentFromRequest(existingProfile, request);
         existingProfile.getUser().setUpdatedAt(LocalDateTime.now(clock));
