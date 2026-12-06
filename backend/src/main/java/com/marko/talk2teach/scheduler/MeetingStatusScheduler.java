@@ -7,6 +7,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 @Component
@@ -14,11 +15,12 @@ import java.time.LocalDateTime;
 public class MeetingStatusScheduler {
 
     private final MeetingRepository meetingRepository;
+    private final Clock clock;
 
     @Scheduled(fixedRate = 900000)
     @Transactional
     public void autoUpdateMeetingStatus() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
 
         meetingRepository.updateStatusForExpiredMeetings(Status.ENDED, Status.PLANNED, now);
     }

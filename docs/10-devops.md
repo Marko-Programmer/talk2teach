@@ -63,6 +63,8 @@ docker compose up --build
 
 Local database: `talk2teach_dev` (created by `docker compose`, or once by hand in your own PostgreSQL: `CREATE DATABASE talk2teach_dev;`).
 
+Profile `dev` is the default (`spring.profiles.default=dev`), so a plain `./mvnw spring-boot:run` or a run from the IDE uses it. Production sets `SPRING_PROFILES_ACTIVE=prod` (Swagger UI and SQL logging off).
+
 Profile `dev`: seed data (`R__dev_seed.sql`), Swagger UI on, SQL logging on, CORS for `localhost:4200`.
 
 ## 3. Configuration
