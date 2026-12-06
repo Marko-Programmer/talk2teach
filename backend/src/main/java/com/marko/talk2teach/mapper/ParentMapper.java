@@ -80,7 +80,6 @@ public class ParentMapper {
     public ParentProfileResponse toParentProfileResponse(ParentProfile parentProfile) {
         return new ParentProfileResponse(
                 parentProfile.getUser().getId(),
-                parentProfile.getUser().getUsername(),
 
                 parentProfile.getId(),
                 parentProfile.getUser().getFullName(),

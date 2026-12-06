@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -32,6 +34,8 @@ public class ParentService {
     private final MeetingRepository meetingRepository;
     private final MeetingMapper meetingMapper;
 
+    private final Clock clock;
+
 
     // Create
 
@@ -41,6 +45,7 @@ public class ParentService {
                 .orElseThrow(() -> new ResourceNotFoundException("User with ID " + userId + " not found"));
 
         ParentProfile parentProfile = parentMapper.toParentProfile(request, existingUser);
+        existingUser.setUpdatedAt(LocalDateTime.now(clock));
 
         return parentMapper.toParentProfileResponse(parentRepository.save(parentProfile));
     }
@@ -80,6 +85,7 @@ public class ParentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Parent with User ID " + userId + " not found"));
 
         parentMapper.updateParentFromRequest(existingProfile, request);
+        existingProfile.getUser().setUpdatedAt(LocalDateTime.now(clock));
 
         return parentMapper.toParentProfileResponse(existingProfile);
     }

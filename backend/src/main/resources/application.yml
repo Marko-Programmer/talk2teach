@@ -12,9 +12,12 @@ spring:
     url: ${T2T_DB_URL:jdbc:postgresql://localhost:5432/talk2teach_dev}
     username: ${T2T_DB_USER:postgres}
     password: ${T2T_DB_PASSWORD}
+  # Flyway owns the schema (db/migration); Hibernate only checks that entities match it.
+  flyway:
+    locations: classpath:db/migration
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false
 
 server:
