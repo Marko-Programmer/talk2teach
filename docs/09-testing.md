@@ -22,7 +22,9 @@ Coverage is not a goal by itself; as orientation, `service` package ≥ 80 % lin
 - Method names: `book_whenSlotStartsInLessThan2Hours_throwsSlotNotAvailable()`.
 - Given / When / Then comments for anything longer than 5 lines.
 - Time: `Clock.fixed(Instant.parse("2026-12-14T10:00:00Z"), ZoneId.of("Europe/Kyiv"))`.
-- Test data via small builders (`TestData.parent().withChild("7-А").build()`), not copy-pasted constructors.
+- Test data via small builders in `support/` (`TestUsers.parent()`, more builders are added with the stories that need them), not copy-pasted constructors.
+- Integration tests extend `support/IntegrationTest`: whole app, MockMvc, profile `test` (no dev seed), one PostgreSQL 18 container for all classes (`TestcontainersConfig`). **Docker must be running** for `./mvnw verify`, locally and in CI. Tests that change data are `@Transactional` (rolled back).
+- The authorization matrix lives in `AuthorizationMatrixTest`; every story that adds or rewrites an endpoint adds its rows there.
 - A test case ID (`TC-nn`) appears in the `@DisplayName` when it implements one from §3.
 
 ## 3. Test cases

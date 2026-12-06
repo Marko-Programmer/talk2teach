@@ -1,0 +1,21 @@
+package com.marko.talk2teach.support;
+
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+/**
+ * Real PostgreSQL 18 in Docker for integration tests (docs/09 section 1).
+ * {@code @ServiceConnection} gives Spring the container's URL, user and password,
+ * so tests do not need the local database or .env. Flyway creates the schema on start.
+ */
+@TestConfiguration(proxyBeanMethods = false)
+public class TestcontainersConfig {
+
+    @Bean
+    @ServiceConnection
+    public PostgreSQLContainer postgres() {
+        return new PostgreSQLContainer("postgres:18");
+    }
+}
