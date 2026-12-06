@@ -2,6 +2,7 @@ package com.marko.talk2teach.mapper;
 
 import com.marko.talk2teach.dto.teacher.TeacherInfoResponse;
 import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
+import com.marko.talk2teach.dto.teacher.TeacherSummaryResponse;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.model.TeacherProfile;
 import com.marko.talk2teach.model.User;
@@ -61,6 +62,17 @@ public class TeacherMapper {
         );
     }
 
+
+    /** Directory view for parents: no e-mail, no phone (TC-SEC-04). */
+    public TeacherSummaryResponse toTeacherSummaryResponse(TeacherProfile teacherProfile) {
+        return new TeacherSummaryResponse(
+                teacherProfile.getId(),
+                teacherProfile.getUser().getFullName(),
+                List.copyOf(teacherProfile.getSubjects()),
+                List.copyOf(teacherProfile.getClassrooms()),
+                teacherProfile.getHomeroomClass()
+        );
+    }
 
     public TeacherInfoResponse toTeacherInfoResponse(TeacherProfile teacherProfile) {
         return new TeacherInfoResponse(

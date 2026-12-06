@@ -1,47 +1,44 @@
 package com.marko.talk2teach.controller;
 
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
-import com.marko.talk2teach.dto.parent.ParentInfoResponse;
 import com.marko.talk2teach.dto.parent.ParentProfileResponse;
 import com.marko.talk2teach.dto.parent.ParentUpdateRequest;
+import com.marko.talk2teach.security.CurrentUser;
 import com.marko.talk2teach.service.ParentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** The parent's own cabinet (docs/05 section 3.2). The parent always comes from the token. */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/parent")
+@RequestMapping("/parents/me")
+@PreAuthorize("hasRole('PARENT')")
 public class ParentController {
 
     private final ParentService parentService;
 
-    // Read
-
-    @GetMapping("/{parentId}")
-    public ResponseEntity<ParentInfoResponse> getParentById(@PathVariable Long parentId) {
-        return ResponseEntity.ok(parentService.getParentById(parentId));
+    @GetMapping
+    public ParentProfileResponse getMyProfile(@AuthenticationPrincipal CurrentUser me) {
+        return parentService.getMyProfile(me.id());
     }
 
-    @GetMapping("/profile/{userId}")
-    public ResponseEntity<ParentProfileResponse> getMyProfile(@PathVariable Long userId) {
-        return ResponseEntity.ok(parentService.getMyProfile(userId));
+    @PatchMapping
+    public ParentProfileResponse updateMyProfile(@AuthenticationPrincipal CurrentUser me,
+                                                 @Valid @RequestBody ParentUpdateRequest request) {
+        return parentService.updateParent(me.id(), request);
     }
 
-    @GetMapping("/{userId}/myMeetings")
-    public ResponseEntity<List<MeetingResponse>> getMyMeetings(@PathVariable Long userId) {
-        return ResponseEntity.ok(parentService.getMyMeetings(userId));
+    @GetMapping("/meetings")
+    public List<MeetingResponse> getMyMeetings(@AuthenticationPrincipal CurrentUser me) {
+        return parentService.getMyMeetings(me.id());
     }
-
-    // Update
-
-    @PatchMapping("/{userId}/update")
-    public ResponseEntity<ParentProfileResponse> updateParent(@PathVariable Long userId,
-                                                                @Valid @RequestBody ParentUpdateRequest request) {
-        return ResponseEntity.ok(parentService.updateParent(userId, request));
-    }
-
-}
+}
