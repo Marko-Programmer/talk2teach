@@ -1,26 +1,26 @@
 # 11 — Process
 
-Talk2Teach is built by one person with an AI pair-programmer. The process is deliberately light, but every change stays traceable: **issue → branch → PR → CI → merge → release**.
+Talk2Teach is built by one person. The process is deliberately light, but every change stays traceable: **issue → branch → PR → CI → merge → release**.
 
 ## 1. Roles
 
 | Who | Does |
 |---|---|
 | **Marko** | Product owner and lead developer: decides priorities, reviews and **understands** every change, runs it locally, talks to the school, does releases and UAT |
-| **AI pair-programmer (Claude)** | Writes most code and tests from the issue + docs, explains decisions, updates docs in the same PR |
 | **Marko's mother (teacher)** | Domain expert: answers "how does it really work at school?", first test user |
 | **School admin** | Acceptance of admin features, owner of production after handover |
 
-> Portfolio rule: Marko must be able to explain every line in an interview. If generated code is unclear, ask for an explanation or a simpler version **before** merging.
+> Portfolio rule: every line that gets merged must be explainable in an interview. If something is unclear, simplify it **before** merging.
 
 ## 2. Board
 
-GitHub Projects board "Talk2Teach" with columns:
+GitHub Projects board "Talk2Teach" (Board layout) with the `Status` columns:
 
-`Backlog` → `Ready` (refined, fits in ≤ 1 day) → `In progress` (max 2) → `Review` → `Done`
+`Todo` → `In progress` (max 2) → `Review` → `Done`
 
-Fields: `Sprint`, `Size` (S ≤ 2 h, M ≤ 5 h, L ≤ 1 day — split anything bigger), `Area` (backend / frontend / devops / docs).
-Labels: `story`, `bug`, `tech-debt`, `gap` (from [06 §6](06-backend-guide.md#6-gap-analysis-of-the-current-code)), `uat`, `pkg-nn`.
+- **Sprint** = GitHub milestone (`Sprint 0 — Cleanup` … `Sprint 5 — Hardening, UAT, go-live`); one saved view per sprint, filtered by milestone.
+- **Labels:** area `backend` / `frontend` / `devops` / `docs`; type `story` / `foundation` / `gap`; size `size:S` (≤ 2 h), `size:M` (≤ 5 h), `size:L` (≤ 1 day — split anything bigger). Later: `bug`, `uat`, `pkg-nn`.
+- Issue titles start with the task ID from [12 §7](12-roadmap.md#7-task-breakdown-per-user-story-be--fe), e.g. `US-06-BE-2 …`.
 
 ## 3. Issue templates
 
@@ -40,12 +40,18 @@ Steps / Expected / Actual / Environment (prod, demo, local) / Screenshot
 
 ## 4. Working loop for one issue
 
-1. Move the issue to *In progress*, create branch `feature/<n>-<name>`.
-2. Give the AI the issue + links to the relevant doc sections. It implements code + tests + doc changes.
-3. Marko runs it locally (`docker compose up`, Swagger or UI), reads the diff, asks questions.
+1. Move the issue to *In progress*, create branch `feature/US-nn-<short-name>` (or `feature/<task-id>-<short-name>` for F-/OPS- tasks).
+2. Implement code + tests + doc changes, guided by the linked doc sections.
+3. Run it locally (`docker compose up`, Swagger or UI), reads the diff, asks questions.
 4. Open PR with the template; CI runs.
 5. Self-review with the checklist below; squash-merge.
 6. Close the issue (PR description: `Closes #n`).
+
+### One PR per user story (preferred)
+- Preferably **one PR per user story and area**: e.g. all `US-06-BE-*` tasks in one PR in Sprint 2, `US-06-FE-*` in another PR in Sprint 3. The PR closes all its issues (`Closes #12, #13`).
+- Foundation (`F-*`), `S-*` and `OPS-*` tasks get their own PR each.
+- This is a guideline, not a hard rule: tiny related tasks may share a PR, a large story may be split into several PRs.
+- Sprint 0 was a single cleanup PR.
 
 ### PR checklist
 - [ ] Linked issue and requirement IDs

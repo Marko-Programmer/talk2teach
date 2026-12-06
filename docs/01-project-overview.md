@@ -76,7 +76,7 @@ The full list is in [02 Requirements](02-requirements.md).
 | **No budget** | Free-tier hosting only; accept cold starts ([ADR-0012](adr/0012-free-hosting.md)) |
 | **No developer at the school** | Every routine task must be possible from the admin UI; one-page runbook; accounts registered on a school e-mail |
 | **Real personal data of children** | Data minimisation, consent at registration, deletion on request, backups protected ([08](08-security-and-privacy.md)) |
-| **Author's time: 5–15 h/week** | Most code is written by the AI pair-programmer, Marko reviews, tests and integrates; small vertical sprints ([12](12-roadmap.md)) |
+| **Author's time: 5–15 h/week** | Small vertical sprints, a cut list and CI instead of manual checks ([12](12-roadmap.md)) |
 | **Non-technical users** | Ukrainian UI, mobile-friendly, at most 3 clicks to book |
 
 ## 7. Tech stack (summary)

@@ -1,6 +1,6 @@
 # 12 — Roadmap & Sprint Plan
 
-The plan finishes the **MVP first** and adds extension packages later. Capacity is uncertain (5–15 h/week of Marko's time, most code written by the AI), so the plan has scenarios and a cut list.
+The plan finishes the **MVP first** and adds extension packages later. Capacity is uncertain (5–15 h/week of Marko's time), so the plan has scenarios and a cut list.
 
 ## 1. Starting point (05.12.2026)
 
@@ -60,7 +60,7 @@ Re-plan at the end of every sprint with actual hours spent.
 | 10 | Testcontainers base; TC-01…09, TC-40, TC-42, TC-SEC-01…03 | 09 | M |
 | 11 | `backend-ci.yml`, branch protection, Dependabot | 10 §4 | S |
 
-Marko's time: **~12–18 h** (review, running, Spring Security understanding).
+Marko's time: **~12–18 h**.
 
 ### Sprint 2 — Scheduling core (21.12 – 10.01)
 **Goal:** the whole booking domain works correctly through Swagger, including concurrency.
@@ -122,14 +122,14 @@ Marko's time: **~10–15 h** (+ the UAT session at school).
 
 ## 4. Estimates & scenarios
 
-| | Marko's hours (with AI writing code) | Traditional solo estimate |
-|---|---|---|
-| Sprint 1 | 12–18 | 20–30 |
-| Sprint 2 | 10–15 | 15–25 |
-| Sprint 3 | 12–18 | 20–30 |
-| Sprint 4 | 12–18 | 20–30 |
-| Sprint 5 | 10–15 | 10–15 |
-| **MVP total** | **≈ 55–85 h** | ≈ 85–130 h |
+| | Planned hours |
+|---|---|
+| Sprint 1 | 12–18 |
+| Sprint 2 | 10–15 |
+| Sprint 3 | 12–18 |
+| Sprint 4 | 12–18 |
+| Sprint 5 | 10–15 |
+| **MVP total** | **≈ 55–85 h** |
 
 | Scenario | Hours / week | v1.0 at school |
 |---|---|---|
@@ -250,8 +250,8 @@ Each user story is split into backend (`BE`) and frontend (`FE`) tasks. Task ID 
 
 | Area | Tasks | Approx. size |
 |---|---|---|
-| Backend (F-BE + S-BE + US-BE) | 8 + 19 = 27 | ≈ 45–60 h of AI coding + review |
-| Frontend (F-FE + US-FE) | 5 + 15 = 20 | ≈ 35–50 h of AI coding + review |
+| Backend (F-BE + S-BE + US-BE) | 8 + 19 = 27 | ≈ 45–60 h |
+| Frontend (F-FE + US-FE) | 5 + 15 = 20 | ≈ 35–50 h |
 | DevOps / project (OPS) | 8 | ≈ 15–20 h |
 
 Backend tasks of a story are done **before** its frontend tasks; FE tasks can start as soon as the endpoint exists in Swagger.

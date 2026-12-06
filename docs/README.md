@@ -7,7 +7,7 @@
 |---|---|
 | **Project** | Talk2Teach — booking parent–teacher consultations at school |
 | **Pilot client** | Lyceum No. 28 (volunteer project, no budget) |
-| **Author** | Marko Zhenchuk (with an AI pair-programmer writing most of the code) |
+| **Author** | Marko Zhenchuk |
 | **Status** | Backend core exists, security and frontend missing — documentation v0.1 |
 | **Last update** | 2026-12-05 |
 
