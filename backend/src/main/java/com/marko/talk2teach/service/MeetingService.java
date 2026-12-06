@@ -2,9 +2,8 @@ package com.marko.talk2teach.service;
 
 import com.marko.talk2teach.dto.meeting.MeetingRequest;
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
-import com.marko.talk2teach.exception.MeetingStatusException;
-import com.marko.talk2teach.exception.ResourceNotFoundException;
-import com.marko.talk2teach.exception.TimeSlotAlreadyBookedException;
+import com.marko.talk2teach.exception.ApiException;
+import com.marko.talk2teach.exception.ErrorCode;
 import com.marko.talk2teach.mapper.ChildMapper;
 import com.marko.talk2teach.mapper.MeetingMapper;
 import com.marko.talk2teach.model.*;
@@ -41,16 +40,16 @@ public class MeetingService {
     @Transactional
     public MeetingResponse createMeeting(Long userId, MeetingRequest request) {
         ParentProfile parentProfile = parentRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Parent with user ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Parent with user ID " + userId + " not found"));
 
         Child child = childRepository.findById(request.childId())
-                .orElseThrow(() -> new ResourceNotFoundException("Child not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Child not found"));
 
         TimeSlot timeSlot = timeSlotRepository.findById(request.timeSlotId())
-                .orElseThrow(() -> new ResourceNotFoundException("TimeSlot not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "TimeSlot not found"));
 
         if (timeSlot.getStatus() != SlotStatus.AVAILABLE) {
-            throw new TimeSlotAlreadyBookedException("TimeSlot already booked");
+            throw new ApiException(ErrorCode.SLOT_NOT_AVAILABLE, "Time slot " + timeSlot.getId() + " is no longer available");
         }
 
         timeSlot.setStatus(SlotStatus.BOOKED);
@@ -85,10 +84,10 @@ public class MeetingService {
     @Transactional
     public void cancelMeeting(Long meetingId) {
         Meeting meeting = meetingRepository.findById(meetingId)
-                .orElseThrow(() -> new ResourceNotFoundException("Meeting with ID " + meetingId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Meeting with ID " + meetingId + " not found"));
 
         if (meeting.getStatus() == MeetingStatus.CANCELLED) {
-            throw new MeetingStatusException("Meeting is already canceled");
+            throw new ApiException(ErrorCode.MEETING_NOT_CANCELLABLE, "Meeting " + meetingId + " is already cancelled");
         }
 
         meeting.setStatus(MeetingStatus.CANCELLED);

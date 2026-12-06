@@ -44,6 +44,7 @@ Every non-2xx response has this body (extends the existing `ErrorResponse` recor
 | 400 | `BUSINESS_RULE_VIOLATION` | A BR is broken; `message` names the rule, e.g. `BR-11: slot more than 60 days ahead` |
 | 400 | `PASSWORD_POLICY` | BR-03 |
 | 400 | `OLD_PASSWORD_INCORRECT` | Change password with wrong old one |
+| 405 / 406 / 415 | `BAD_REQUEST` | Request the API does not support: wrong HTTP method, `Accept` or `Content-Type`. The real HTTP status is kept |
 | 401 | `UNAUTHENTICATED` | Missing / invalid / expired token |
 | 401 | `INVALID_CREDENTIALS` | Login failed (also for unknown or inactive e-mail) |
 | 403 | `FORBIDDEN` | Wrong role or not the owner |

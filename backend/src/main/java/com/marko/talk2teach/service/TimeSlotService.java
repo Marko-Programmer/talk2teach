@@ -2,8 +2,8 @@ package com.marko.talk2teach.service;
 
 import com.marko.talk2teach.dto.timeslot.TimeSlotRequest;
 import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
-import com.marko.talk2teach.exception.ResourceNotFoundException;
-import com.marko.talk2teach.exception.TimeSlotAlreadyBookedException;
+import com.marko.talk2teach.exception.ApiException;
+import com.marko.talk2teach.exception.ErrorCode;
 import com.marko.talk2teach.mapper.TimeSlotMapper;
 import com.marko.talk2teach.model.SlotStatus;
 import com.marko.talk2teach.model.TeacherProfile;
@@ -37,7 +37,7 @@ public class TimeSlotService {
     @Transactional
     public TimeSlotResponse createTimeSlot(Long userId, TimeSlotRequest timeSlotRequest) {
         TeacherProfile teacher = teacherRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Teacher with User ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with User ID " + userId + " not found"));
 
         TimeSlot timeSlot = timeSlotMapper.toTimeSlot(timeSlotRequest, teacher);
         timeSlot.setCreatedAt(LocalDateTime.now(clock));
@@ -57,7 +57,7 @@ public class TimeSlotService {
     @Transactional(readOnly = true)
     public TimeSlotResponse getTimeSlotById(Long id) {
         TimeSlot response = timeSlotRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("TimeSlot with ID " + id + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "TimeSlot with ID " + id + " not found"));
 
         return timeSlotMapper.toResponse(response);
     }
@@ -76,10 +76,10 @@ public class TimeSlotService {
     @Transactional
     public void deleteTimeSlot(Long id) {
         TimeSlot timeSlot = timeSlotRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("TimeSlot with ID " + id + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "TimeSlot with ID " + id + " not found"));
 
         if (timeSlot.getStatus() == SlotStatus.BOOKED) {
-            throw new TimeSlotAlreadyBookedException("Cannot delete a booked time slot ID: " + id);
+            throw new ApiException(ErrorCode.SLOT_BOOKED, "BR-15: cannot delete booked time slot " + id);
         }
 
         timeSlotRepository.delete(timeSlot);
