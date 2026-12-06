@@ -43,12 +43,12 @@ Steps / Expected / Actual / Environment (prod, demo, local) / Screenshot
 
 ## 4. Working loop for one issue
 
-1. Move the issue to *In Progress*, create a branch from an up-to-date `develop`: `feature/US-nn-<short-name>` (or `feature/<task-id>-<short-name>` for F-/OPS- tasks, e.g. `feature/F-BE-1-config`).
+1. Move the issue to *In Progress*, create a branch from an up-to-date `develop`: `<type>/<issue-number>-<short-name>`, e.g. `feature/167-account-details-redesign` (see [10 §1](10-devops.md#1-repository)).
 2. Implement code + tests + doc changes, guided by the linked doc sections.
 3. Run it locally (`.\mvnw verify`, Swagger or UI) and read the diff.
 4. Open the PR into `develop`, move the card to *In Review*; CI runs.
 5. Self-review with the checklist below; squash-merge into `develop`.
-6. Close the issue (PR description: `Closes #n`).
+6. The PR description starts with `Closes #n`, so the issue closes on merge.
 
 ### One PR per user story (preferred)
 - Preferably **one PR per user story and area**: e.g. all `US-06-BE-*` tasks in one PR in Sprint 2, `US-06-FE-*` in another PR in Sprint 3. The PR closes all its issues (`Closes #12, #13`).

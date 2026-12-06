@@ -42,10 +42,14 @@ gitGraph
     merge develop id: "release v0.1.0" tag: "v0.1.0"
 ```
 
-- Short-lived branches start from an up-to-date `develop`: `feature/US-nn-<short-name>`, `feature/<task-id>-<short-name>`, `fix/<short-name>`, `docs/<short-name>`.
+- Short-lived branches start from an up-to-date `develop` and are named `<type>/<issue-number>-<short-name>`:
+  - `<type>`: `feature`, `fix`, `docs`, `chore`;
+  - `<issue-number>`: the GitHub issue the branch works on (for a PR that closes several issues — the main one);
+  - `<short-name>`: 2–4 English words in kebab-case that say what changes.
+  - Examples: `feature/167-account-details-redesign`, `fix/73-double-booking`, `docs/80-api-errors`.
 - Feature PRs → `develop`, **squash merge**; commit message = PR title in Conventional Commits style: `feat(booking): reject duplicate meeting per day (BR-18)`.
 - Release at sprint end: PR `develop → master` titled `release: v0.N.0`, **merge commit** (not squash, so both branches keep the same history); then tag `v0.N.0` on `master` and a GitHub release with a short changelog.
-- Hotfix (production bug that cannot wait): `fix/<short-name>` from `master` → PR into `master` + tag `v0.N.1`, then merge `master` back into `develop`.
+- Hotfix (production bug that cannot wait): `fix/<issue-number>-<short-name>` from `master` → PR into `master` + tag `v0.N.1`, then merge `master` back into `develop`.
 - Both branches are protected: PR required, CI must pass (OPS-1).
 
 ## 2. Local development
