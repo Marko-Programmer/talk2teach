@@ -139,9 +139,9 @@ State of `talk2teach/` as of 31.03.2026, compared with this documentation. Each 
 |---|---|---|---|---|
 | GAP-01 | Security | No Spring Security dependency, `security/` package empty, `AuthService`/`AuthController` are comments only | Implement [08](08-security-and-privacy.md) | 🔴 blocker |
 | GAP-02 | Security | Passwords stored and compared **in plain text** (`UserService.changePassword`, `AdminService.createUser`) | BCrypt `PasswordEncoder` everywhere | 🔴 blocker |
-| GAP-03 | Security | Every endpoint takes `userId` from the path → anyone can act as anyone | `CurrentUser` from token; "me" endpoints ([05 §5](05-api-contract.md#5-mapping-from-current-endpoints)) | 🔴 blocker |
-| GAP-04 | Security | `GET /timeslots`, `GET /meetings/search`, `GET /parent/{id}` expose all data | Remove or restrict to admin | 🔴 |
-| GAP-05 | Bug | `AuthController` maps `/api/auth` while context path is already `/api` → `/api/api/auth` | Map `/auth` | 🟠 |
+| GAP-03 | Security | Every endpoint takes `userId` from the path → anyone can act as anyone | `CurrentUser` from token; "me" endpoints ([05 §5](05-api-contract.md#5-mapping-from-current-endpoints)) | 🔴 blocker — ✅ fixed (F-BE-7) |
+| GAP-04 | Security | `GET /timeslots`, `GET /meetings/search`, `GET /parent/{id}` expose all data | Remove or restrict to admin | 🔴 — ✅ fixed (F-BE-7) |
+| GAP-05 | Bug | `AuthController` maps `/api/auth` while context path is already `/api` → `/api/api/auth` | Map `/auth` | 🟠 — ✅ fixed (F-BE-7) |
 | GAP-06 | Bug | Booking does not check that the child belongs to the parent | BR-17 | 🔴 |
 | GAP-07 | Bug | Booking: no lead-time / past-slot check, no BR-18/BR-19 | §5.1 | 🟠 |
 | GAP-08 | Concurrency | `isBooked` check-then-set without locking → double booking possible | `status` + `@Version` + partial unique index ([ADR-0007](adr/0007-slot-status-and-locking.md)) | 🔴 |
