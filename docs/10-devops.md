@@ -41,6 +41,8 @@ cd frontend && npm ci && npm start # http://localhost:4200, proxy /api → :8080
 docker compose up --build
 ```
 
+Local database: `talk2teach_dev` (created by `docker compose`, or once by hand in your own PostgreSQL: `CREATE DATABASE talk2teach_dev;`).
+
 Profile `dev`: seed data (`R__dev_seed.sql`), Swagger UI on, SQL logging on, CORS for `localhost:4200`.
 
 ## 3. Configuration
