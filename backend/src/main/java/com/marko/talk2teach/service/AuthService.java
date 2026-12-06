@@ -1,6 +1,9 @@
 package com.marko.talk2teach.service;
 
+import com.marko.talk2teach.config.AppProperties;
 import com.marko.talk2teach.dto.auth.AuthResponse;
+import com.marko.talk2teach.dto.auth.LoginRequest;
+import com.marko.talk2teach.dto.auth.MeResponse;
 import com.marko.talk2teach.dto.child.ChildRequest;
 import com.marko.talk2teach.dto.parent.ParentRegisterRequest;
 import com.marko.talk2teach.exception.ApiException;
@@ -33,12 +36,19 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuthService {
 
+    /**
+     * BCrypt hash of a random value. Checked when the e-mail is unknown, so that the answer
+     * takes as long as for a real user and does not reveal which e-mails exist (BR-07).
+     */
+    private static final String DUMMY_HASH = "$2a$10$8VjCnbdSAk45GBARPGWC/ecgDDZvkurZzKzW/5BdF64qdnwCQLqtm";
+
     private final UserRepository userRepository;
     private final ParentRepository parentRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final UserMapper userMapper;
     private final ChildMapper childMapper;
+    private final AppProperties properties;
     private final Clock clock;
 
     /**
@@ -95,6 +105,68 @@ public class AuthService {
         // Map
         JwtService.IssuedToken token = jwtService.issue(user);
         return new AuthResponse(token.token(), token.expiresAt(), userMapper.toMeResponse(user));
+    }
+
+    /**
+     * FR-AUTH-02: checks e-mail and password and returns a token.
+     * Unknown e-mail, wrong password and inactive user get the same 401 (BR-06).
+     * After maxFailedLogins wrong passwords in a row the account is locked for lockDuration (BR-07).
+     * noRollbackFor: the failed-login counter must be saved even though we answer with an error.
+     */
+    @Transactional(noRollbackFor = ApiException.class)
+    public AuthResponse login(LoginRequest request) {
+        // Load
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        User user = userRepository.findByEmail(email).orElse(null);
+        LocalDateTime now = LocalDateTime.now(clock);
+
+        if (user == null) {
+            passwordEncoder.matches(request.password(), DUMMY_HASH);
+            throw invalidCredentials();
+        }
+
+        // Business rules
+        if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(now)) {
+            throw new ApiException(ErrorCode.ACCOUNT_LOCKED, "BR-07: account is locked until " + user.getLockedUntil());
+        }
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            registerFailedLogin(user, now);
+            throw invalidCredentials();
+        }
+        if (!user.isActive()) {
+            throw invalidCredentials();
+        }
+
+        // Change
+        user.setFailedLoginCount(0);
+        user.setLockedUntil(null);
+        user.setLastLoginAt(now);
+
+        // Map
+        JwtService.IssuedToken token = jwtService.issue(user);
+        return new AuthResponse(token.token(), token.expiresAt(), userMapper.toMeResponse(user));
+    }
+
+    /** FR-AUTH-04: the logged-in user. */
+    @Transactional(readOnly = true)
+    public MeResponse me(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User not found"));
+        return userMapper.toMeResponse(user);
+    }
+
+    private void registerFailedLogin(User user, LocalDateTime now) {
+        int failures = user.getFailedLoginCount() + 1;
+        if (failures >= properties.security().maxFailedLogins()) {
+            user.setLockedUntil(now.plus(properties.security().lockDuration()));
+            failures = 0;
+            log.info("Account locked after failed logins, userId={}", user.getId());
+        }
+        user.setFailedLoginCount(failures);
+    }
+
+    private static ApiException invalidCredentials() {
+        return new ApiException(ErrorCode.INVALID_CREDENTIALS, "Invalid e-mail or password");
     }
 
     private static void checkPhoneAndClassGroups(String phone, List<String> classGroups) {
