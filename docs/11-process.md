@@ -43,11 +43,11 @@ Steps / Expected / Actual / Environment (prod, demo, local) / Screenshot
 
 ## 4. Working loop for one issue
 
-1. Move the issue to *In Progress*, create branch `feature/US-nn-<short-name>` (or `feature/<task-id>-<short-name>` for F-/OPS- tasks, e.g. `feature/F-BE-1-config`).
+1. Move the issue to *In Progress*, create a branch from an up-to-date `develop`: `feature/US-nn-<short-name>` (or `feature/<task-id>-<short-name>` for F-/OPS- tasks, e.g. `feature/F-BE-1-config`).
 2. Implement code + tests + doc changes, guided by the linked doc sections.
 3. Run it locally (`.\mvnw verify`, Swagger or UI) and read the diff.
-4. Open the PR, move the card to *In Review*; CI runs.
-5. Self-review with the checklist below; squash-merge.
+4. Open the PR into `develop`, move the card to *In Review*; CI runs.
+5. Self-review with the checklist below; squash-merge into `develop`.
 6. Close the issue (PR description: `Closes #n`).
 
 ### One PR per user story (preferred)
@@ -70,7 +70,7 @@ Steps / Expected / Actual / Environment (prod, demo, local) / Screenshot
 |---|---|---|
 | Sprint start (every 2 weeks, Monday) | Pick issues for the sprint goal from [12](12-roadmap.md); split to ≤ 1 day | 30 min |
 | During the sprint | Working loop; ~5–15 h/week | — |
-| Sprint end (Sunday) | Tag release, deploy, 10-min demo to mom (from the sprint where UI exists), update roadmap with actual velocity | 1 h |
+| Sprint end (Sunday) | Release: PR `develop → master` (merge commit), tag `v0.N.0`, deploy ([10 §1](10-devops.md#branches)), 10-min demo to mom (from the sprint where UI exists), update roadmap with actual velocity | 1 h |
 | After v1.0 | Monthly 15-min health check: backups exist, dependencies, open bugs | 15 min |
 
 ## 6. Communication with the school

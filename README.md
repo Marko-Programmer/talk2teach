@@ -30,7 +30,7 @@ cd backend && ./mvnw spring-boot:run # API on http://localhost:8080/api, Swagger
 cd frontend && npm ci && npm start   # UI on http://localhost:4200
 ```
 
-Requirements: JDK 21+, Node 22, Docker.
+Requirements: JDK 21+, Node 24 LTS, Docker.
 
 ## Documentation
 
