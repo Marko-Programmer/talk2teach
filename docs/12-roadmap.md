@@ -174,7 +174,7 @@ Ordered by expected value for the school. Each package is a mini-project with it
 
 ## 7. Task breakdown per user story (BE / FE)
 
-Each user story is split into backend (`BE`) and frontend (`FE`) tasks. Task ID format: `US-nn-BE-n` / `US-nn-FE-n` — use it as the GitHub issue title prefix. Size: S ≤ 2 h, M ≤ 5 h, L ≤ 1 day ([11 §2](11-process.md#2-board)). Sprint = when it is planned in §3.
+Each user story is split into backend (`BE`) and frontend (`FE`) tasks. Task ID format: `US-nn-BE-n` / `US-nn-FE-n` — used as the GitHub issue title prefix; every task below exists as an issue in the sprint's milestone. Size: S ≤ 2 h, M ≤ 5 h, L ≤ 1 day ([11 §2](11-process.md#2-board)). Sprint = when it is planned in §3.
 
 ### 7.1 Foundation tasks (not tied to one story)
 
@@ -190,6 +190,22 @@ Each user story is split into backend (`BE`) and frontend (`FE`) tasks. Task ID 
 | F-FE-2 | FE | `AuthStore`, `authInterceptor`, `errorInterceptor`, guards (auth, role, password-change) | 3 | M |
 | F-FE-3 | FE | `error-messages.ts`, toast, confirm-dialog, loading/empty states, navbar by role (from OLD) | 3 | M |
 | F-FE-4 | FE | TypeScript models for all DTOs of 05 §4 | 3 | S |
+| F-FE-5 | FE | Vitest for guards, interceptors, validators, error mapping | 3 | S |
+| F-BE-7 | BE | Refactor existing controllers to "me" endpoints, remove leaking endpoints, fix `/api/api/auth` (GAP-03, GAP-04, GAP-05; 05 §5) | 1 | M |
+| S-BE-1 | BE | Should-items: FR-DIR-03 homeroom first, FR-ADM-06 change e-mail, FR-ADM-07 meetings overview, FR-ADM-09 erasure, `admin_actions` log | 5 | L |
+
+### 7.1b DevOps / project tasks
+
+| ID | Area | Task | Sprint | Size |
+|---|---|---|---|---|
+| OPS-1 | DevOps | `backend-ci.yml` (`./mvnw verify`), branch protection on `master`, Dependabot | 1 | S |
+| OPS-2 | DevOps | `frontend-ci.yml` (`npm ci`, test, build) | 3 | S |
+| OPS-3 | DevOps | Backend Dockerfile; Render + Neon + Cloudflare Pages; demo environment with seed data | 3 | M |
+| OPS-4 | DevOps | Production environment, daily encrypted backup workflow, restore test (NFR-REL-01) | 4 | M |
+| OPS-5 | Docs | Privacy notice (uk) approved by school; security checklist 08 §6 | 5 | S |
+| OPS-6 | Project | Manual release checklist + UAT session at school; fix `uat` issues | 5 | M |
+| OPS-7 | Project | Handover: hosting accounts on school e-mail, printed runbook, sealed backup passphrase | 5 | S |
+| OPS-8 | Docs | Portfolio README: screenshots/GIF, demo credentials, architecture image | 5 | S |
 
 ### 7.2 Per user story
 
@@ -234,7 +250,8 @@ Each user story is split into backend (`BE`) and frontend (`FE`) tasks. Task ID 
 
 | Area | Tasks | Approx. size |
 |---|---|---|
-| Backend (F-BE + US-BE) | 6 + 19 = 25 | ≈ 45–60 h of AI coding + review |
-| Frontend (F-FE + US-FE) | 4 + 15 = 19 | ≈ 35–50 h of AI coding + review |
+| Backend (F-BE + S-BE + US-BE) | 8 + 19 = 27 | ≈ 45–60 h of AI coding + review |
+| Frontend (F-FE + US-FE) | 5 + 15 = 20 | ≈ 35–50 h of AI coding + review |
+| DevOps / project (OPS) | 8 | ≈ 15–20 h |
 
 Backend tasks of a story are done **before** its frontend tasks; FE tasks can start as soon as the endpoint exists in Swagger.
