@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Register, login and /auth/me (FR-AUTH-01, -02, -04; docs/09 TC-01…TC-08). */
+/** Register, login, /auth/me and change password (FR-AUTH-01, -02, -04, -05, -06; docs/09 TC-01…TC-09). */
 @Transactional
 class AuthControllerTest extends IntegrationTest {
 
@@ -222,6 +222,92 @@ class AuthControllerTest extends IntegrationTest {
         mockMvc.perform(get("/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(user)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mustChangePassword").value(true));
+    }
+
+    // ===== Change password (US-03) =====
+
+    @Test
+    @DisplayName("TC-09: valid change returns 204; old password no longer works, new one does")
+    void changePassword_whenValid_returns204AndReplacesPassword() throws Exception {
+        User user = save(TestUsers.parent());
+
+        changePassword(user, TestUsers.PASSWORD, "NewSecret2026", "NewSecret2026")
+                .andExpect(status().isNoContent());
+
+        login(user.getEmail(), TestUsers.PASSWORD).andExpect(status().isUnauthorized());
+        login(user.getEmail(), "NewSecret2026").andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("TC-09: wrong old password returns 400 OLD_PASSWORD_INCORRECT")
+    void changePassword_whenOldPasswordWrong_returns400() throws Exception {
+        User user = save(TestUsers.parent());
+
+        changePassword(user, "Wrong1234", "NewSecret2026", "NewSecret2026")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("OLD_PASSWORD_INCORRECT"));
+    }
+
+    @Test
+    @DisplayName("TC-09: new password equal to the old one returns 400 PASSWORD_POLICY")
+    void changePassword_whenSameAsOld_returns400() throws Exception {
+        User user = save(TestUsers.parent());
+
+        changePassword(user, TestUsers.PASSWORD, TestUsers.PASSWORD, TestUsers.PASSWORD)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PASSWORD_POLICY"));
+    }
+
+    @Test
+    @DisplayName("BR-03: weak new password returns 400 PASSWORD_POLICY")
+    void changePassword_whenNewPasswordWeak_returns400() throws Exception {
+        User user = save(TestUsers.parent());
+
+        changePassword(user, TestUsers.PASSWORD, "12345678", "12345678")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PASSWORD_POLICY"));
+    }
+
+    @Test
+    @DisplayName("FR-AUTH-05: confirmation that does not match returns 400 VALIDATION_FAILED")
+    void changePassword_whenConfirmDiffers_returns400() throws Exception {
+        User user = save(TestUsers.parent());
+
+        changePassword(user, TestUsers.PASSWORD, "NewSecret2026", "Other2026")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors.confirmPassword").exists());
+    }
+
+    @Test
+    @DisplayName("TC-08, BR-08: after the forced change the same token may call other endpoints again")
+    void changePassword_whenForced_unblocksOtherEndpoints() throws Exception {
+        User admin = TestUsers.admin();
+        admin.setMustChangePassword(true);
+        save(admin);
+        String token = bearer(admin);
+
+        mockMvc.perform(get("/admin/users").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("PASSWORD_CHANGE_REQUIRED"));
+
+        changePassword(admin, TestUsers.PASSWORD, "NewSecret2026", "NewSecret2026")
+                .andExpect(status().isNoContent());
+
+        assertThat(userRepository.findById(admin.getId()).orElseThrow().isMustChangePassword()).isFalse();
+        mockMvc.perform(get("/admin/users").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isOk());
+    }
+
+    private ResultActions changePassword(User user, String oldPassword, String newPassword, String confirm)
+            throws Exception {
+        String body = """
+                {"oldPassword": "%s", "newPassword": "%s", "confirmPassword": "%s"}
+                """.formatted(oldPassword, newPassword, confirm);
+        return mockMvc.perform(post("/auth/change-password")
+                .header(HttpHeaders.AUTHORIZATION, bearer(user))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 
     private ResultActions login(String email, String password) throws Exception {
