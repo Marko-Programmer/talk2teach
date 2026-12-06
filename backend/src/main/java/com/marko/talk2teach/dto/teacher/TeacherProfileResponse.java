@@ -4,7 +4,6 @@ import java.util.List;
 
 public record TeacherProfileResponse(
         Long userId,
-        String username,
 
         Long profileId,
         String fullName,

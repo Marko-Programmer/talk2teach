@@ -90,8 +90,8 @@ public class ApiException extends RuntimeException {
 - **Flyway** owns the schema ([ADR-0011](adr/0011-flyway-migrations.md)); `spring.jpa.hibernate.ddl-auto=validate`.
 - Files: `V{NNN}__{snake_case_description}.sql`, never edited after merge — fix with a new migration.
 - `V001__init.sql` creates the full schema of [03](03-domain-model.md) including the partial unique index and FKs with the listed `ON DELETE` rules.
-- Local data: `R__dev_seed.sql` (repeatable, loaded only with profile `dev`): 1 admin, 5 teachers, 10 parents, slots for the next 2 weeks.
-- Local development database: **`talk2teach_dev`** (default in `application.properties`, `.env.example`, `docker-compose.yml`). Create it once: `CREATE DATABASE talk2teach_dev;`
+- Local data: `db/dev/R__dev_seed.sql` (repeatable, loaded only with profile `dev` via `spring.flyway.locations` in `application-dev.yml`): 1 admin, 5 teachers, 10 parents, slots for the next 2 weeks. All test users have the password `Test1234!`. The script first deletes all data and runs again whenever the file changes.
+- Local development database: **`talk2teach_dev`** (default in `application.yml`, `.env.example`, `docker-compose.yml`). Create it once: `CREATE DATABASE talk2teach_dev;`
 - The old databases `talk2teach` / `talk2teach_v2` contain only test data and are **not migrated**.
 
 ## 5. Implementation notes for tricky parts

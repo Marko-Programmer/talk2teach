@@ -24,9 +24,12 @@ public class MeetingMapper {
         }
 
         Meeting meeting = new Meeting();
-        meeting.setTimeSlot(slot);
+        meeting.setSlot(slot);
         meeting.setParent(parent);
         meeting.setChild(child);
+        // Snapshot: the meeting keeps the child's name and class even if they change later.
+        meeting.setChildNameSnapshot(child.getFullName());
+        meeting.setClassGroupSnapshot(child.getClassGroup());
         meeting.setMessage(request.message());
         return meeting;
     }
@@ -38,8 +41,8 @@ public class MeetingMapper {
         return new MeetingResponse(
                 meeting.getId(),
 
-                timeSlotMapper.toResponse(meeting.getTimeSlot()),
-                teacherMapper.toTeacherInfoResponse(meeting.getTimeSlot().getTeacher()),
+                timeSlotMapper.toResponse(meeting.getSlot()),
+                teacherMapper.toTeacherInfoResponse(meeting.getSlot().getTeacher()),
                 parentMapper.toParentInfoResponse(meeting.getParent()),
                 childMapper.toChildResponse(meeting.getChild()),
 

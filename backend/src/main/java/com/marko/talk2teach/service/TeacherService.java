@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -42,6 +43,8 @@ public class TeacherService {
     private final MeetingRepository meetingRepository;
     private final MeetingMapper meetingMapper;
 
+    private final Clock clock;
+
     // Create
 
     @Transactional
@@ -49,6 +52,7 @@ public class TeacherService {
         User existingUser = userRepository.getById(userId);
 
         TeacherProfile teacherProfile = teacherMapper.toTeacherProfile(request, existingUser);
+        existingUser.setUpdatedAt(LocalDateTime.now(clock));
 
         return teacherMapper.toTeacherProfileResponse(teacherRepository.save(teacherProfile));
     }
@@ -96,10 +100,10 @@ public class TeacherService {
         if (date != null) {
             LocalDateTime startOfDay = date.atStartOfDay();
             LocalDateTime endOfDay = date.atTime(LocalTime.MAX);
-            meetings = meetingRepository.findByTimeSlot_Teacher_UserIdAndTimeSlot_StartDateTimeBetween(
+            meetings = meetingRepository.findBySlot_Teacher_UserIdAndSlot_StartAtBetween(
                     userId, startOfDay, endOfDay);
         } else {
-            meetings = meetingRepository.findByTimeSlot_Teacher_UserId(userId);
+            meetings = meetingRepository.findBySlot_Teacher_UserId(userId);
         }
 
         return meetings.stream()
@@ -115,6 +119,7 @@ public class TeacherService {
                 .orElseThrow(() -> new ResourceNotFoundException("Teacher with User ID " + userId + " not found"));
 
         teacherMapper.updateTeacherFromRequest(existingProfile, request);
+        existingProfile.getUser().setUpdatedAt(LocalDateTime.now(clock));
 
         return teacherMapper.toTeacherProfileResponse(existingProfile);
     }

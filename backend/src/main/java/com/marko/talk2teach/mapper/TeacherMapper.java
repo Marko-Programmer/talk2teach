@@ -25,7 +25,7 @@ public class TeacherMapper {
         TeacherProfile teacherProfile = new TeacherProfile();
         teacherProfile.setUser(existingUser);
 
-        teacherProfile.setClassRoom(request.classRoom());
+        teacherProfile.setClassrooms(request.classRoom());
         teacherProfile.setSubjects(request.subjects());
         teacherProfile.setHomeroomClass(request.homeroomClass());
 
@@ -50,7 +50,7 @@ public class TeacherMapper {
         }
 
         if (request.classRoom() != null) {
-            existingProfile.setClassRoom(request.classRoom());
+            existingProfile.setClassrooms(request.classRoom());
         }
 
         if (request.subjects() != null) {
@@ -68,14 +68,13 @@ public class TeacherMapper {
     public TeacherProfileResponse toTeacherProfileResponse(TeacherProfile teacherProfile) {
         return new TeacherProfileResponse(
                 teacherProfile.getUser().getId(),
-                teacherProfile.getUser().getUsername(),
 
                 teacherProfile.getId(),
                 teacherProfile.getUser().getFullName(),
                 teacherProfile.getUser().getEmail(),
                 teacherProfile.getUser().getPhone(),
 
-                teacherProfile.getClassRoom(),
+                teacherProfile.getClassrooms(),
                 teacherProfile.getSubjects(),
                 teacherProfile.getHomeroomClass()
         );
@@ -90,7 +89,7 @@ public class TeacherMapper {
                 teacherProfile.getUser().getEmail(),
                 teacherProfile.getUser().getPhone(),
 
-                teacherProfile.getClassRoom(),
+                teacherProfile.getClassrooms(),
                 teacherProfile.getSubjects(),
                 teacherProfile.getHomeroomClass()
         );

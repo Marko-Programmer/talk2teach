@@ -4,7 +4,7 @@ import com.marko.talk2teach.dto.child.ChildResponse;
 import com.marko.talk2teach.dto.parent.ParentInfoResponse;
 import com.marko.talk2teach.dto.teacher.TeacherInfoResponse;
 import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
-import com.marko.talk2teach.model.Status;
+import com.marko.talk2teach.model.MeetingStatus;
 
 import java.time.LocalDateTime;
 
@@ -18,7 +18,7 @@ public record MeetingResponse(
         ChildResponse child,
 
         String message,
-        Status status,
+        MeetingStatus status,
         LocalDateTime createdAt
 ) {
 }

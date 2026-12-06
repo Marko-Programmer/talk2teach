@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -33,6 +34,8 @@ public class MeetingService {
     private final ChildRepository childRepository;
     private final TimeSlotRepository timeSlotRepository;
 
+    private final Clock clock;
+
     // CREATE
 
     @Transactional
@@ -46,13 +49,14 @@ public class MeetingService {
         TimeSlot timeSlot = timeSlotRepository.findById(request.timeSlotId())
                 .orElseThrow(() -> new ResourceNotFoundException("TimeSlot not found"));
 
-        if (timeSlot.getIsBooked()){
+        if (timeSlot.getStatus() != SlotStatus.AVAILABLE) {
             throw new TimeSlotAlreadyBookedException("TimeSlot already booked");
         }
 
-        timeSlot.setIsBooked(true);
+        timeSlot.setStatus(SlotStatus.BOOKED);
 
         Meeting meeting = meetingMapper.toMeeting(request, timeSlot, parentProfile, child);
+        meeting.setCreatedAt(LocalDateTime.now(clock));
 
         return meetingMapper.toMeetingResponse(meetingRepository.save(meeting));
     }
@@ -66,7 +70,7 @@ public class MeetingService {
         if (date != null) {
             LocalDateTime startOfDay = date.atStartOfDay();
             LocalDateTime endOfDay = date.atTime(LocalTime.MAX);
-            meetings = meetingRepository.findByTimeSlot_StartDateTimeBetween(startOfDay, endOfDay);
+            meetings = meetingRepository.findBySlot_StartAtBetween(startOfDay, endOfDay);
         } else {
             meetings = meetingRepository.findAll();
         }
@@ -83,12 +87,12 @@ public class MeetingService {
         Meeting meeting = meetingRepository.findById(meetingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Meeting with ID " + meetingId + " not found"));
 
-        if (meeting.getStatus() == Status.CANCELLED) {
+        if (meeting.getStatus() == MeetingStatus.CANCELLED) {
             throw new MeetingStatusException("Meeting is already canceled");
         }
 
-        meeting.setStatus(Status.CANCELLED);
-        meeting.getTimeSlot().setIsBooked(false);
+        meeting.setStatus(MeetingStatus.CANCELLED);
+        meeting.getSlot().setStatus(SlotStatus.AVAILABLE);
     }
 
 }

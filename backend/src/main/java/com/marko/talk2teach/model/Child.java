@@ -1,30 +1,29 @@
 package com.marko.talk2teach.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+/** A pupil linked to a parent (docs/03 section 2.3). */
 @Entity
-@Table(name = "childrens")
+@Table(name = "children")
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@Data
 public class Child {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    @NotBlank
-    private String fullName;
-
-    @NotBlank
-    private String classGroup;
-
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id", nullable = false)
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
     private ParentProfile parent;
+
+    @Column(name = "full_name", nullable = false, length = 100)
+    private String fullName;
+
+    @Column(name = "class_group", nullable = false, length = 5)
+    private String classGroup;
 }

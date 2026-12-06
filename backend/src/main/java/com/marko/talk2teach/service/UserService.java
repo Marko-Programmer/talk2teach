@@ -9,11 +9,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
+    private final Clock clock;
 
     @Transactional
     public void changePassword(Long userId, ChangePasswordRequest request) {
@@ -25,15 +29,17 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User with id " + userId + " does not exist"));
 
-        if (!user.getPassword().equals(request.oldPassword())) {
+        // Still plain text: BCrypt comes with the Spring Security task.
+        if (!user.getPasswordHash().equals(request.oldPassword())) {
             throw new InvalidPasswordException("Old password is incorrect");
         }
 
-        if (user.getPassword().equals(request.newPassword())) {
+        if (user.getPasswordHash().equals(request.newPassword())) {
             throw new InvalidPasswordException("The new password cannot match the old one");
         }
 
-        user.setPassword(request.newPassword());
+        user.setPasswordHash(request.newPassword());
+        user.setUpdatedAt(LocalDateTime.now(clock));
         userRepository.save(user);
     }
 }

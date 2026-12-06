@@ -1,5 +1,8 @@
-# Local development: SQL logging and Swagger UI on.
+# Local development: test data, SQL logging and Swagger UI on.
 spring:
+  flyway:
+    # db/dev holds R__dev_seed.sql (test users and slots), loaded only in this profile.
+    locations: classpath:db/migration,classpath:db/dev
   jpa:
     show-sql: true
     properties:

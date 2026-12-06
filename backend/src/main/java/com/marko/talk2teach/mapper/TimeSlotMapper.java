@@ -6,8 +6,6 @@ import com.marko.talk2teach.model.TeacherProfile;
 import com.marko.talk2teach.model.TimeSlot;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
-
 @Component
 public class TimeSlotMapper {
 
@@ -15,9 +13,9 @@ public class TimeSlotMapper {
         if (request == null) return null;
 
         TimeSlot timeSlot = new TimeSlot();
-        timeSlot.setStartDateTime(request.startDateTime());
-        timeSlot.setEndDateTime(request.endDateTime());
-        timeSlot.setClassRoom(request.classRoom());
+        timeSlot.setStartAt(request.startDateTime());
+        timeSlot.setEndAt(request.endDateTime());
+        timeSlot.setClassroom(request.classRoom());
 
         timeSlot.setTeacher(teacher);
 
@@ -29,10 +27,10 @@ public class TimeSlotMapper {
 
         return new TimeSlotResponse(
             timeSlot.getId(),
-            timeSlot.getStartDateTime(),
-            timeSlot.getEndDateTime(),
-            timeSlot.getClassRoom(),
-            timeSlot.getIsBooked());
+            timeSlot.getStartAt(),
+            timeSlot.getEndAt(),
+            timeSlot.getClassroom(),
+            timeSlot.getStatus());
     }
 
 }

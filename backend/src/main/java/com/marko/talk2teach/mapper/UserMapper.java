@@ -10,8 +10,10 @@ public class UserMapper {
 
     public User toCreateUser(UserCreateRequest userCreateRequest){
         User user = new User();
-        user.setUsername(userCreateRequest.username());
-        user.setPassword(userCreateRequest.password());
+        user.setEmail(userCreateRequest.email());
+        user.setFullName(userCreateRequest.fullName());
+        // Still plain text: BCrypt hashing comes with the Spring Security task.
+        user.setPasswordHash(userCreateRequest.password());
         user.setRole(userCreateRequest.role());
         return user;
     }
@@ -19,7 +21,7 @@ public class UserMapper {
     public UserResponse toResponse(User user){
         return new UserResponse(
           user.getId(),
-                user.getUsername(),
+                user.getEmail(),
                 user.getRole()
         );
     }

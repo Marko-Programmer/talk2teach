@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -19,10 +21,14 @@ public class AdminService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final Clock clock;
 
     @Transactional
     public UserResponse createUser(UserCreateRequest request) {
         User newUser = userMapper.toCreateUser(request);
+        LocalDateTime now = LocalDateTime.now(clock);
+        newUser.setCreatedAt(now);
+        newUser.setUpdatedAt(now);
         User savedUser = userRepository.save(newUser);
         return userMapper.toResponse(savedUser);
     }

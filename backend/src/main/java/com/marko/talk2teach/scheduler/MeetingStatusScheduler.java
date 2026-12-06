@@ -1,6 +1,6 @@
 package com.marko.talk2teach.scheduler;
 
-import com.marko.talk2teach.model.Status;
+import com.marko.talk2teach.model.MeetingStatus;
 import com.marko.talk2teach.repository.MeetingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -22,7 +22,7 @@ public class MeetingStatusScheduler {
     public void autoUpdateMeetingStatus() {
         LocalDateTime now = LocalDateTime.now(clock);
 
-        meetingRepository.updateStatusForExpiredMeetings(Status.ENDED, Status.PLANNED, now);
+        meetingRepository.updateStatusForExpiredMeetings(MeetingStatus.COMPLETED, MeetingStatus.PLANNED, now);
     }
 
 }
