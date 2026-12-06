@@ -122,9 +122,8 @@ class SecurityConfigTest extends IntegrationTest {
         admin.setMustChangePassword(true);
         save(admin);
 
-        // /auth/me is implemented in a later task, so today it answers 404 — but not 403.
         mockMvc.perform(get("/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(admin)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
     }
 
     @Test
