@@ -1,21 +1,12 @@
 package com.marko.talk2teach.mapper;
 
 import com.marko.talk2teach.dto.auth.MeResponse;
-import com.marko.talk2teach.dto.user.UserCreateRequest;
 import com.marko.talk2teach.dto.user.UserResponse;
 import com.marko.talk2teach.model.User;
 import org.springframework.stereotype.Component;
 
 @Component
 public class UserMapper {
-
-    public User toCreateUser(UserCreateRequest userCreateRequest){
-        User user = new User();
-        user.setEmail(userCreateRequest.email());
-        user.setFullName(userCreateRequest.fullName());
-        user.setRole(userCreateRequest.role());
-        return user;
-    }
 
     public UserResponse toResponse(User user){
         return new UserResponse(

@@ -3,14 +3,12 @@ package com.marko.talk2teach.controller;
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
 import com.marko.talk2teach.dto.teacher.TeacherInfoResponse;
 import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
-import com.marko.talk2teach.dto.teacher.TeacherRegisterRequest;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
 import com.marko.talk2teach.service.TeacherService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,15 +21,6 @@ import java.util.List;
 public class TeacherController {
 
     private final TeacherService teacherService;
-
-    // Create
-
-    @PostMapping("/create/{userId}")
-    public ResponseEntity<TeacherProfileResponse> createTeacher(@Valid @RequestBody TeacherRegisterRequest request,
-                                                                @PathVariable Long userId) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(teacherService.createTeacher(request, userId));
-    }
 
     // Read
 
@@ -76,4 +65,4 @@ public class TeacherController {
 
 
 
-}
+}

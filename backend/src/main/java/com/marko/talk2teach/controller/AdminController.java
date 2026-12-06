@@ -1,6 +1,10 @@
 package com.marko.talk2teach.controller;
 
-import com.marko.talk2teach.dto.user.UserCreateRequest;
+import com.marko.talk2teach.dto.admin.AdminCreateRequest;
+import com.marko.talk2teach.dto.admin.StaffCreatedResponse;
+import com.marko.talk2teach.dto.admin.TeacherCreateRequest;
+import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
+import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.dto.user.UserResponse;
 import com.marko.talk2teach.model.Role;
 import com.marko.talk2teach.service.AdminService;
@@ -19,10 +23,22 @@ public class AdminController {
 
     private final AdminService adminService;
 
-    @PostMapping("/create")
-    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserCreateRequest request) {
-        UserResponse response = adminService.createUser(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    @PostMapping("/teachers")
+    @ResponseStatus(HttpStatus.CREATED)
+    public StaffCreatedResponse createTeacher(@Valid @RequestBody TeacherCreateRequest request) {
+        return adminService.createTeacher(request);
+    }
+
+    @PostMapping("/admins")
+    @ResponseStatus(HttpStatus.CREATED)
+    public StaffCreatedResponse createAdmin(@Valid @RequestBody AdminCreateRequest request) {
+        return adminService.createAdmin(request);
+    }
+
+    @PatchMapping("/teachers/{userId}")
+    public TeacherProfileResponse updateTeacher(@PathVariable Long userId,
+                                                @Valid @RequestBody TeacherUpdateRequest request) {
+        return adminService.updateTeacher(userId, request);
     }
 
     @GetMapping("/users")
@@ -36,4 +52,4 @@ public class AdminController {
         String response = adminService.deleteUser(id);
         return ResponseEntity.ok(response);
     }
-}
+}

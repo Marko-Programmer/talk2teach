@@ -32,7 +32,9 @@ class AuthorizationMatrixTest extends IntegrationTest {
     private static final List<Endpoint> PROTECTED = List.of(
             new Endpoint(HttpMethod.GET, "/auth/me"),
             new Endpoint(HttpMethod.POST, "/auth/change-password"),
-            new Endpoint(HttpMethod.POST, "/admin/create"),
+            new Endpoint(HttpMethod.POST, "/admin/teachers"),
+            new Endpoint(HttpMethod.POST, "/admin/admins"),
+            new Endpoint(HttpMethod.PATCH, "/admin/teachers/1"),
             new Endpoint(HttpMethod.GET, "/admin/users"),
             new Endpoint(HttpMethod.DELETE, "/admin/users/1"),
             new Endpoint(HttpMethod.POST, "/meetings/1"),
@@ -42,7 +44,6 @@ class AuthorizationMatrixTest extends IntegrationTest {
             new Endpoint(HttpMethod.GET, "/parent/profile/1"),
             new Endpoint(HttpMethod.GET, "/parent/1/myMeetings"),
             new Endpoint(HttpMethod.PATCH, "/parent/1/update"),
-            new Endpoint(HttpMethod.POST, "/teacher/create/1"),
             new Endpoint(HttpMethod.GET, "/teacher"),
             new Endpoint(HttpMethod.GET, "/teacher/1"),
             new Endpoint(HttpMethod.GET, "/teacher/profile/1"),
@@ -63,8 +64,12 @@ class AuthorizationMatrixTest extends IntegrationTest {
     /** Endpoint + role that must get 403. */
     static Stream<Arguments> forbidden() {
         return Stream.of(
-                Arguments.of(new Endpoint(HttpMethod.POST, "/admin/create"), Role.PARENT),
-                Arguments.of(new Endpoint(HttpMethod.POST, "/admin/create"), Role.TEACHER),
+                Arguments.of(new Endpoint(HttpMethod.POST, "/admin/teachers"), Role.PARENT),
+                Arguments.of(new Endpoint(HttpMethod.POST, "/admin/teachers"), Role.TEACHER),
+                Arguments.of(new Endpoint(HttpMethod.POST, "/admin/admins"), Role.PARENT),
+                Arguments.of(new Endpoint(HttpMethod.POST, "/admin/admins"), Role.TEACHER),
+                Arguments.of(new Endpoint(HttpMethod.PATCH, "/admin/teachers/1"), Role.PARENT),
+                Arguments.of(new Endpoint(HttpMethod.PATCH, "/admin/teachers/1"), Role.TEACHER),
                 Arguments.of(new Endpoint(HttpMethod.GET, "/admin/users"), Role.PARENT),
                 Arguments.of(new Endpoint(HttpMethod.GET, "/admin/users"), Role.TEACHER),
                 Arguments.of(new Endpoint(HttpMethod.DELETE, "/admin/users/1"), Role.PARENT),
