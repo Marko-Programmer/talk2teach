@@ -1,8 +1,8 @@
 package com.marko.talk2teach.service;
 
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
-import com.marko.talk2teach.dto.teacher.TeacherInfoResponse;
 import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
+import com.marko.talk2teach.dto.teacher.TeacherSummaryResponse;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
 import com.marko.talk2teach.exception.ApiException;
@@ -44,20 +44,20 @@ public class TeacherService {
     // Read
 
     @Transactional(readOnly = true)
-    public List<TeacherInfoResponse> searchTeachers(List<String> subjects, String fullName) {
+    public List<TeacherSummaryResponse> searchTeachers(List<String> subjects, String fullName) {
         List<TeacherProfile> teachers = teacherRepository.findWithFilter(subjects, fullName);
 
         return teachers.stream()
-                .map(teacherMapper::toTeacherInfoResponse)
+                .map(teacherMapper::toTeacherSummaryResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public TeacherInfoResponse getTeacherById(Long teacherId) {
+    public TeacherSummaryResponse getTeacherById(Long teacherId) {
         TeacherProfile teacherProfile = teacherRepository.findById(teacherId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with ID " + teacherId + " not found"));
 
-        return teacherMapper.toTeacherInfoResponse(teacherProfile);
+        return teacherMapper.toTeacherSummaryResponse(teacherProfile);
     }
 
     @Transactional(readOnly = true)
@@ -108,4 +108,4 @@ public class TeacherService {
         return teacherMapper.toTeacherProfileResponse(existingProfile);
     }
 
-}
+}
