@@ -1,0 +1,39 @@
+# ===== Talk2Teach monorepo =====
+
+# Secrets / local config
+.env
+*.env.local
+
+# Backend (Maven)
+backend/target/
+backend/HELP.md
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Angular / Node)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/out-tsc/
+
+# IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.settings/
+.project
+.classpath
+
+# Database dumps / backups
+*.dump
+*.sql.gz
+*.gpg
+
+# OS
+.DS_Store
+Thumbs.db
