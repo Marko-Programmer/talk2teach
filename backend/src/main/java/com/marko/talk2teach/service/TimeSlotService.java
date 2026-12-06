@@ -50,21 +50,8 @@ public class TimeSlotService {
     //    READ
 
     @Transactional(readOnly = true)
-    public List<TimeSlotResponse> getAllTimeSlots() {
-        return timeSlotRepository.findAll().stream().map(timeSlotMapper::toResponse).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public TimeSlotResponse getTimeSlotById(Long id) {
-        TimeSlot response = timeSlotRepository.findById(id)
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "TimeSlot with ID " + id + " not found"));
-
-        return timeSlotMapper.toResponse(response);
-    }
-
-    @Transactional(readOnly = true)
-    public List<TimeSlotResponse> getAvailableSlots(Long userId) {
-        List<TimeSlot> timeSlots = timeSlotRepository.findByTeacher_UserIdAndStatus(userId, SlotStatus.AVAILABLE);
+    public List<TimeSlotResponse> getAvailableSlots(Long teacherId) {
+        List<TimeSlot> timeSlots = timeSlotRepository.findByTeacher_IdAndStatus(teacherId, SlotStatus.AVAILABLE);
 
         return timeSlots.stream()
                 .map(timeSlotMapper::toResponse)
@@ -74,8 +61,10 @@ public class TimeSlotService {
     //    DELETE
 
     @Transactional
-    public void deleteTimeSlot(Long id) {
+    public void deleteTimeSlot(Long userId, Long id) {
+        // Load + ownership: someone else's slot looks the same as a missing one
         TimeSlot timeSlot = timeSlotRepository.findById(id)
+                .filter(slot -> slot.getTeacher().getUser().getId().equals(userId))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "TimeSlot with ID " + id + " not found"));
 
         if (timeSlot.getStatus() == SlotStatus.BOOKED) {
@@ -88,4 +77,4 @@ public class TimeSlotService {
 
 
 
-}
+}

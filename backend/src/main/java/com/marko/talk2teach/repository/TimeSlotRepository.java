@@ -12,6 +12,6 @@ public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
 
     List<TimeSlot> findByTeacher_UserId(Long userId);
 
-    List<TimeSlot> findByTeacher_UserIdAndStatus(Long userId, SlotStatus status);
+    List<TimeSlot> findByTeacher_IdAndStatus(Long teacherId, SlotStatus status);
 
-}
+}
