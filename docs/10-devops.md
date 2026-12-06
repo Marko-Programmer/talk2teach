@@ -94,7 +94,7 @@ All environment-specific values are environment variables (12-factor). Defaults 
 | `backend-ci.yml` | PR + push to `develop` / `master`, path `backend/**` | `./mvnw verify` (unit + Testcontainers tests), JaCoCo report artifact |
 | `frontend-ci.yml` | PR + push to `develop` / `master`, path `frontend/**` | `npm ci`, `ng lint` (S), `npm test`, `ng build` |
 | `deploy.yml` | push to `master` (= release) after CI success | Backend: call Render deploy hook (Render builds the Dockerfile). Frontend: Cloudflare Pages builds from `master` automatically |
-| Dependabot | weekly | Maven, npm, GitHub Actions updates |
+| Dependabot | monthly | Maven, npm, GitHub Actions updates: one grouped PR per ecosystem into `develop`; major versions of Maven and npm packages are ignored and upgraded manually as planned tasks. Security updates come immediately, independent of the schedule |
 
 ## 5. Hosting
 
