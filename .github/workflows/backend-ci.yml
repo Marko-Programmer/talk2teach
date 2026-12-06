@@ -20,27 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
-    # Tests need a real PostgreSQL. Temporary: replaced by Testcontainers later (F-BE-6).
-    # These credentials exist only inside this CI job, they are not real secrets.
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_DB: talk2teach_dev
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
-    env:
-      T2T_DB_URL: jdbc:postgresql://localhost:5432/talk2teach_dev
-      T2T_DB_USER: postgres
-      T2T_DB_PASSWORD: postgres
+    # Integration tests start PostgreSQL in Docker themselves (Testcontainers); the runner has Docker.
 
     defaults:
       run:
