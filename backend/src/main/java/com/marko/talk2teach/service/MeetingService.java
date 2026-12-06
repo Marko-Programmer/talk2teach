@@ -11,6 +11,7 @@ import com.marko.talk2teach.repository.ChildRepository;
 import com.marko.talk2teach.repository.MeetingRepository;
 import com.marko.talk2teach.repository.ParentRepository;
 import com.marko.talk2teach.repository.TimeSlotRepository;
+import com.marko.talk2teach.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -42,7 +43,9 @@ public class MeetingService {
         ParentProfile parentProfile = parentRepository.findByUserId(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Parent with user ID " + userId + " not found"));
 
+        // Ownership: only own children can be booked for
         Child child = childRepository.findById(request.childId())
+                .filter(c -> c.getParent().getId().equals(parentProfile.getId()))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Child not found"));
 
         TimeSlot timeSlot = timeSlotRepository.findById(request.timeSlotId())
@@ -82,8 +85,10 @@ public class MeetingService {
     // UPDATE
 
     @Transactional
-    public void cancelMeeting(Long meetingId) {
+    public void cancelMeeting(CurrentUser me, Long meetingId) {
+        // Load + ownership: someone else's meeting looks the same as a missing one
         Meeting meeting = meetingRepository.findById(meetingId)
+                .filter(m -> mayCancel(me, m))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Meeting with ID " + meetingId + " not found"));
 
         if (meeting.getStatus() == MeetingStatus.CANCELLED) {
@@ -94,4 +99,12 @@ public class MeetingService {
         meeting.getSlot().setStatus(SlotStatus.AVAILABLE);
     }
 
+    /** Parent: own meeting; teacher: meeting in own slot; admin: any (docs/08 section 3). */
+    private static boolean mayCancel(CurrentUser me, Meeting meeting) {
+        return switch (me.role()) {
+            case ADMIN -> true;
+            case PARENT -> meeting.getParent() != null && meeting.getParent().getUser().getId().equals(me.id());
+            case TEACHER -> meeting.getSlot().getTeacher().getUser().getId().equals(me.id());
+        };
+    }
 }
