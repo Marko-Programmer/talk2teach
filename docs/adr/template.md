@@ -1,0 +1,13 @@
+# ADR-NNNN: Title
+
+- **Status:** Proposed | Accepted | Superseded by ADR-XXXX
+- **Date:** YYYY-MM-DD
+
+## Context
+What problem or force makes a decision necessary?
+
+## Decision
+What we decided, stated actively.
+
+## Consequences
+What becomes easier or harder; risks; follow-ups.

@@ -1,0 +1,20 @@
+# Local development database. Usage: copy .env.example to .env, then `docker compose up -d postgres`.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: talk2teach-db
+    environment:
+      POSTGRES_DB: talk2teach
+      POSTGRES_USER: ${T2T_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${T2T_DB_PASSWORD:?set T2T_DB_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - talk2teach-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d talk2teach"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  talk2teach-db:

@@ -1,55 +1,45 @@
-# 🎓 Talk2Teach – Teacher-Parent Consultation Platform
+# 🎓 Talk2Teach
 
-**Talk2Teach** is a web-based coordination system designed to streamline communication between teachers and parents. 
-The platform automates the process of booking consultation slots, managing student information, and organizing school meetings.
+**Book parent–teacher consultations at school in a few clicks.**
+Teachers publish their free time, parents book a slot for their child with a short message, everyone sees the same schedule.
 
- <br>
+Volunteer project for Lyceum No. 28 and a portfolio project. Status: **in development** — see the [roadmap](docs/12-roadmap.md).
 
-## 🚀 Core Functionality
+## Features (MVP)
 
-### 🔐 Multi-Role Access Control
-* **Admin:** Full user management. Can generate credentials for new users, assign roles, and moderate all platform activities.
-* **Teachers:** Manage their availability by creating time slots, specifying classrooms, and viewing their consultation schedule.
-* **Parents:** Search for teachers by name or subject, book available time slots for consultations.
+| Parent | Teacher | Admin |
+|---|---|---|
+| Register with children | Generate slots from a time range | Create teacher / admin accounts |
+| Find teachers by name or subject | Journal: who comes when, with phone and pupil | Reset passwords |
+| Book a free slot, cancel it | Cancel a meeting with a reason | Deactivate users |
+| See own meetings and teacher's cancel reason | Edit subjects, classrooms, homeroom class | New academic year rollover |
 
-### 📅 Consultation Management
-* **Dynamic Time Slots:** Teachers set their own time frames and locations.
-* **Instant Booking:** Parents select available slots and provide a message/reason for the meeting. 
+## Tech stack
 
-### 👤 User Dashboard (Private Cabinet)
-* Personal data management for all users.
-* Meeting history and upcoming schedule overview. 
+**Backend:** Java 21, Spring Boot 4 (Web MVC, Data JPA, Security, Validation), PostgreSQL, Flyway, springdoc-openapi
+**Frontend:** Angular 21 (standalone, signals), Bootstrap 5.3
+**Ops:** Docker, GitHub Actions, Render + Neon + Cloudflare Pages (free tiers)
 
- <br>
+## Run locally
 
-## 💻 Tech Stack
+```bash
+cp .env.example .env                 # set T2T_DB_PASSWORD
+docker compose up -d postgres        # PostgreSQL on localhost:5432
 
-### Backend
-* **Language:** Java 21
-* **Framework:** Spring Boot (MVC, Data JPA, Security)
-* **Security:** JWT (JSON Web Tokens)
-* **Documentation:** Swagger / OpenAPI 3 
-* **Utilities:** Lombok, Jakarta Validation
+cd backend && ./mvnw spring-boot:run # API on http://localhost:8080/api, Swagger: /api/swagger-ui.html
+cd frontend && npm ci && npm start   # UI on http://localhost:4200
+```
 
-### Frontend
-* **Framework:** Angular
-* **Styling:** HTML5, CSS3, SCSS, Bootstrap
-* **State Management:** RxJS
+Requirements: JDK 21+, Node 22, Docker.
 
-### Infrastructure & Database
-* **Database:** PostgreSQL 
- 
- <br>
+## Documentation
 
-## 🏗 System Architecture
+Everything — requirements, domain model, API contract, security, testing, roadmap and architecture decisions — is in [`docs/`](docs/README.md).
 
-The project follows a clean **Layered Architecture**:
+## Repository layout
 
-1. **Controller Layer:** Handles HTTP requests and REST API endpoints.
-2. **Service Layer:** Contains core business logic and coordination.
-3. **Repository Layer:** Manages database interaction via Spring Data JPA.
-4. **Model Layer:** Persistent JPA Entities.
-5. **DTO (Data Transfer Object) Layer:** Decouples API contract from internal data models.
-6. **Mapper Layer:** Transformation logic between Entities and DTOs.
- 
- 
+```
+backend/    Spring Boot REST API
+frontend/   Angular SPA
+docs/       project documentation (start with docs/README.md)
+```
