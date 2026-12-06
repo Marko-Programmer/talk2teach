@@ -174,7 +174,7 @@ Ordered by expected value for the school. Each package is a mini-project with it
 
 ## 7. Task breakdown per user story (BE / FE)
 
-Each user story is split into backend (`BE`) and frontend (`FE`) tasks. Task ID format: `US-nn-BE-n` / `US-nn-FE-n` — used as the GitHub issue title prefix; every task below exists as an issue in the sprint's milestone. Size: S ≤ 2 h, M ≤ 5 h, L ≤ 1 day ([11 §2](11-process.md#2-board)). Sprint = when it is planned in §3.
+Each user story is split into backend (`BE`) and frontend (`FE`) tasks. Task ID format: `US-nn-BE-n` / `US-nn-FE-n`. Every task below exists as a GitHub issue in the sprint's milestone; the ID is the first line of its description (`Task ID: …`), the title uses the short format from [11 §2](11-process.md#2-board). Size: S ≤ 2 h, M ≤ 5 h, L ≤ 1 day ([11 §2](11-process.md#2-board)). Sprint = when it is planned in §3.
 
 ### 7.1 Foundation tasks (not tied to one story)
 

@@ -91,6 +91,7 @@ public class ApiException extends RuntimeException {
 - Files: `V{NNN}__{snake_case_description}.sql`, never edited after merge — fix with a new migration.
 - `V001__init.sql` creates the full schema of [03](03-domain-model.md) including the partial unique index and FKs with the listed `ON DELETE` rules.
 - Local data: `R__dev_seed.sql` (repeatable, loaded only with profile `dev`): 1 admin, 5 teachers, 10 parents, slots for the next 2 weeks.
+- Local development database: **`talk2teach_dev`** (default in `application.properties`, `.env.example`, `docker-compose.yml`). Create it once: `CREATE DATABASE talk2teach_dev;`
 - The old databases `talk2teach` / `talk2teach_v2` contain only test data and are **not migrated**.
 
 ## 5. Implementation notes for tricky parts
