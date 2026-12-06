@@ -12,11 +12,11 @@ backend/                                  (today: talk2teach/ — renamed in Spr
     ├── main/java/com/marko/talk2teach/
     │   ├── Talk2teachApplication.java
     │   ├── config/        AppProperties (talk2teach.*), ClockConfig, OpenApiConfig, CorsConfig
-    │   ├── security/      SecurityConfig, JwtConfig, JwtService, CurrentUserJwtConverter (JWT → CurrentUser), CurrentUser, PasswordChangeFilter, SecurityErrorHandler, AdminBootstrap
+    │   ├── security/      SecurityConfig, JwtConfig, JwtService, CurrentUserJwtConverter (JWT → CurrentUser), CurrentUser, PasswordChangeFilter, SecurityErrorHandler, AdminBootstrap, PasswordPolicy (BR-03)
     │   ├── controller/    AuthController, ParentController, TeacherController, TeacherSlotController,
     │   │                  MeetingController, AdminController
     │   ├── service/       AuthService, ParentService, TeacherService, SlotService, SlotGenerator,
-    │   │                  MeetingService, AdminService, RolloverService, ClassGroups (helper)
+    │   │                  MeetingService, AdminService, RolloverService, ClassGroups + Phones (normalisation helpers)
     │   ├── repository/
     │   ├── model/         entities + enums
     │   ├── dto/           <feature>/ *Request, *Response records

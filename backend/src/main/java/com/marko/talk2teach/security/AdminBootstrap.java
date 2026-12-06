@@ -14,7 +14,6 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Creates the first admin on startup (FR-ADM-10, docs/06 section 5.4).
@@ -26,9 +25,6 @@ import java.util.regex.Pattern;
 public class AdminBootstrap implements ApplicationRunner {
 
     static final String FULL_NAME = "Адміністратор";
-
-    /** BR-03: 8-64 chars, at least one letter and one digit. */
-    private static final Pattern PASSWORD_RULE = Pattern.compile("^(?=.*\\p{L})(?=.*\\d).{8,64}$");
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -47,7 +43,7 @@ public class AdminBootstrap implements ApplicationRunner {
             log.warn("No admin account exists and T2T_BOOTSTRAP_ADMIN_EMAIL / _PASSWORD are not set");
             return;
         }
-        if (!PASSWORD_RULE.matcher(password).matches()) {
+        if (!PasswordPolicy.isValid(password)) {
             throw new IllegalStateException(
                     "T2T_BOOTSTRAP_ADMIN_PASSWORD must be 8-64 chars with at least one letter and one digit (BR-03)");
         }

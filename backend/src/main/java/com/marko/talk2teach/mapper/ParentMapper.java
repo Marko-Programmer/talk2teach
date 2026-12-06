@@ -4,7 +4,6 @@ import com.marko.talk2teach.dto.child.ChildRequest;
 import com.marko.talk2teach.dto.child.ChildResponse;
 import com.marko.talk2teach.dto.parent.ParentInfoResponse;
 import com.marko.talk2teach.dto.parent.ParentProfileResponse;
-import com.marko.talk2teach.dto.parent.ParentRegisterRequest;
 import com.marko.talk2teach.dto.parent.ParentUpdateRequest;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.model.Child;
@@ -25,23 +24,6 @@ public class ParentMapper {
 
     // Request
 
-    public ParentProfile toParentProfile(ParentRegisterRequest request, User existingUser) {
-
-        existingUser.setFullName(request.fullName());
-        existingUser.setPhone(request.phone());
-
-        ParentProfile parentProfile = new ParentProfile();
-        parentProfile.setUser(existingUser);
-
-        if (request.children() != null) {
-            request.children().forEach(childRequest -> {
-                Child child = childMapper.toChild(childRequest, parentProfile);
-                parentProfile.getChildren().add(child);
-            });
-        }
-
-        return parentProfile;
-    }
 
 
 

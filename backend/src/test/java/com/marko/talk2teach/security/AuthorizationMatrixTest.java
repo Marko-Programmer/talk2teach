@@ -38,7 +38,6 @@ class AuthorizationMatrixTest extends IntegrationTest {
             new Endpoint(HttpMethod.POST, "/meetings/1"),
             new Endpoint(HttpMethod.GET, "/meetings/search"),
             new Endpoint(HttpMethod.PATCH, "/meetings/1/cancel"),
-            new Endpoint(HttpMethod.POST, "/parent/create/1"),
             new Endpoint(HttpMethod.GET, "/parent/1"),
             new Endpoint(HttpMethod.GET, "/parent/profile/1"),
             new Endpoint(HttpMethod.GET, "/parent/1/myMeetings"),

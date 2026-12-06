@@ -3,7 +3,6 @@ package com.marko.talk2teach.service;
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
 import com.marko.talk2teach.dto.parent.ParentInfoResponse;
 import com.marko.talk2teach.dto.parent.ParentProfileResponse;
-import com.marko.talk2teach.dto.parent.ParentRegisterRequest;
 import com.marko.talk2teach.dto.parent.ParentUpdateRequest;
 import com.marko.talk2teach.exception.ApiException;
 import com.marko.talk2teach.exception.ErrorCode;
@@ -11,10 +10,8 @@ import com.marko.talk2teach.mapper.MeetingMapper;
 import com.marko.talk2teach.mapper.ParentMapper;
 import com.marko.talk2teach.model.Meeting;
 import com.marko.talk2teach.model.ParentProfile;
-import com.marko.talk2teach.model.User;
 import com.marko.talk2teach.repository.MeetingRepository;
 import com.marko.talk2teach.repository.ParentRepository;
-import com.marko.talk2teach.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,8 +24,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ParentService {
 
-    private final UserRepository userRepository;
-
     private final ParentRepository parentRepository;
     private final ParentMapper parentMapper;
 
@@ -37,19 +32,6 @@ public class ParentService {
 
     private final Clock clock;
 
-
-    // Create
-
-    @Transactional
-    public ParentProfileResponse createParent(ParentRegisterRequest request, Long userId) {
-        User existingUser = userRepository.findById(userId)
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User with ID " + userId + " not found"));
-
-        ParentProfile parentProfile = parentMapper.toParentProfile(request, existingUser);
-        existingUser.setUpdatedAt(LocalDateTime.now(clock));
-
-        return parentMapper.toParentProfileResponse(parentRepository.save(parentProfile));
-    }
 
     // Read
 
@@ -92,4 +74,4 @@ public class ParentService {
     }
 
 
-}
+}
