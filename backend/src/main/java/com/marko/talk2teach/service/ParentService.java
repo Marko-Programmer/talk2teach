@@ -1,7 +1,6 @@
 package com.marko.talk2teach.service;
 
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
-import com.marko.talk2teach.dto.parent.ParentInfoResponse;
 import com.marko.talk2teach.dto.parent.ParentProfileResponse;
 import com.marko.talk2teach.dto.parent.ParentUpdateRequest;
 import com.marko.talk2teach.exception.ApiException;
@@ -36,14 +35,6 @@ public class ParentService {
     // Read
 
     @Transactional(readOnly = true)
-    public ParentInfoResponse getParentById(Long parentId) {
-        ParentProfile parentProfile = parentRepository.findById(parentId)
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Parent with ID " + parentId + " not found"));
-
-        return parentMapper.toParentInfoResponse(parentProfile);
-    }
-
-    @Transactional(readOnly = true)
     public ParentProfileResponse getMyProfile(Long userId) {
         ParentProfile parentProfile = parentRepository.findByUserId(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Parent with User ID " + userId + " not found"));
@@ -74,4 +65,4 @@ public class ParentService {
     }
 
 
-}
+}
