@@ -2,6 +2,7 @@ package com.marko.talk2teach.service;
 
 import com.marko.talk2teach.config.AppProperties;
 import com.marko.talk2teach.dto.auth.AuthResponse;
+import com.marko.talk2teach.dto.auth.ChangePasswordRequest;
 import com.marko.talk2teach.dto.auth.LoginRequest;
 import com.marko.talk2teach.dto.auth.MeResponse;
 import com.marko.talk2teach.dto.child.ChildRequest;
@@ -153,6 +154,40 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User not found"));
         return userMapper.toMeResponse(user);
+    }
+
+    /**
+     * FR-AUTH-05, FR-AUTH-06: the user sets a new password by giving the old one.
+     * Also ends the forced change after an admin set the password (BR-08).
+     * A wrong old password does not count towards the login lock (BR-07 is about login only).
+     */
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        // Load
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User not found"));
+
+        // Business rules
+        if (!request.newPassword().equals(request.confirmPassword())) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "New passwords do not match",
+                    Map.of("confirmPassword", "must match newPassword"));
+        }
+        if (!passwordEncoder.matches(request.oldPassword(), user.getPasswordHash())) {
+            throw new ApiException(ErrorCode.OLD_PASSWORD_INCORRECT, "Old password is incorrect");
+        }
+        if (!PasswordPolicy.isValid(request.newPassword())) {
+            throw new ApiException(ErrorCode.PASSWORD_POLICY,
+                    "BR-03: password must be 8-64 chars with at least one letter and one digit");
+        }
+        if (request.newPassword().equals(request.oldPassword())) {
+            throw new ApiException(ErrorCode.PASSWORD_POLICY, "BR-03: new password must differ from the old one");
+        }
+
+        // Change
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        user.setMustChangePassword(false);
+        user.setUpdatedAt(LocalDateTime.now(clock));
+        log.info("Password changed, userId={}", user.getId());
     }
 
     private void registerFailedLogin(User user, LocalDateTime now) {

@@ -53,8 +53,7 @@ class AuthorizationMatrixTest extends IntegrationTest {
             new Endpoint(HttpMethod.GET, "/timeslots"),
             new Endpoint(HttpMethod.GET, "/timeslots/1"),
             new Endpoint(HttpMethod.GET, "/timeslots/1/available-slots"),
-            new Endpoint(HttpMethod.DELETE, "/timeslots/1"),
-            new Endpoint(HttpMethod.PUT, "/user/changePassword/1"));
+            new Endpoint(HttpMethod.DELETE, "/timeslots/1"));
 
     /** Endpoints anyone may call without a token. */
     private static final List<Endpoint> PUBLIC = List.of(

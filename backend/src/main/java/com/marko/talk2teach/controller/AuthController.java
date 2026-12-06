@@ -1,6 +1,7 @@
 package com.marko.talk2teach.controller;
 
 import com.marko.talk2teach.dto.auth.AuthResponse;
+import com.marko.talk2teach.dto.auth.ChangePasswordRequest;
 import com.marko.talk2teach.dto.auth.LoginRequest;
 import com.marko.talk2teach.dto.auth.MeResponse;
 import com.marko.talk2teach.dto.parent.ParentRegisterRequest;
@@ -40,5 +41,13 @@ public class AuthController {
     @GetMapping("/me")
     public MeResponse me(@AuthenticationPrincipal CurrentUser me) {
         return authService.me(me.id());
+    }
+
+    /** Works also while the user must change the password (BR-08); afterwards everything is allowed again. */
+    @PostMapping("/change-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@AuthenticationPrincipal CurrentUser me,
+                               @Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(me.id(), request);
     }
 }
