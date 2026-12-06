@@ -36,6 +36,7 @@ class AuthorizationMatrixTest extends IntegrationTest {
             new Endpoint(HttpMethod.POST, "/admin/admins"),
             new Endpoint(HttpMethod.PATCH, "/admin/teachers/1"),
             new Endpoint(HttpMethod.GET, "/admin/users"),
+            new Endpoint(HttpMethod.POST, "/admin/users/1/reset-password"),
             new Endpoint(HttpMethod.DELETE, "/admin/users/1"),
             new Endpoint(HttpMethod.POST, "/meetings/1"),
             new Endpoint(HttpMethod.GET, "/meetings/search"),
@@ -71,6 +72,8 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 Arguments.of(new Endpoint(HttpMethod.PATCH, "/admin/teachers/1"), Role.PARENT),
                 Arguments.of(new Endpoint(HttpMethod.PATCH, "/admin/teachers/1"), Role.TEACHER),
                 Arguments.of(new Endpoint(HttpMethod.GET, "/admin/users"), Role.PARENT),
+                Arguments.of(new Endpoint(HttpMethod.POST, "/admin/users/1/reset-password"), Role.PARENT),
+                Arguments.of(new Endpoint(HttpMethod.POST, "/admin/users/1/reset-password"), Role.TEACHER),
                 Arguments.of(new Endpoint(HttpMethod.GET, "/admin/users"), Role.TEACHER),
                 Arguments.of(new Endpoint(HttpMethod.DELETE, "/admin/users/1"), Role.PARENT),
                 Arguments.of(new Endpoint(HttpMethod.DELETE, "/admin/users/1"), Role.TEACHER));

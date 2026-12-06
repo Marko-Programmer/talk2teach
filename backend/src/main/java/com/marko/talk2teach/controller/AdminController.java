@@ -7,11 +7,13 @@ import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.dto.user.UserResponse;
 import com.marko.talk2teach.model.Role;
+import com.marko.talk2teach.security.CurrentUser;
 import com.marko.talk2teach.service.AdminService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,6 +41,11 @@ public class AdminController {
     public TeacherProfileResponse updateTeacher(@PathVariable Long userId,
                                                 @Valid @RequestBody TeacherUpdateRequest request) {
         return adminService.updateTeacher(userId, request);
+    }
+
+    @PostMapping("/users/{userId}/reset-password")
+    public StaffCreatedResponse resetPassword(@AuthenticationPrincipal CurrentUser me, @PathVariable Long userId) {
+        return adminService.resetPassword(me.id(), userId);
     }
 
     @GetMapping("/users")
