@@ -1,0 +1,135 @@
+package com.marko.talk2teach.controller;
+
+import com.marko.talk2teach.model.Child;
+import com.marko.talk2teach.model.ParentProfile;
+import com.marko.talk2teach.model.Role;
+import com.marko.talk2teach.model.User;
+import com.marko.talk2teach.repository.ParentRepository;
+import com.marko.talk2teach.support.IntegrationTest;
+import com.marko.talk2teach.support.TestUsers;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** POST /auth/register-parent (FR-AUTH-01, docs/09 TC-01…TC-05). */
+@Transactional
+class AuthControllerTest extends IntegrationTest {
+
+    @Autowired
+    private ParentRepository parentRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Test
+    @DisplayName("TC-01: valid registration returns 201 with token; parent, children and hashed password are saved")
+    void registerParent_whenValid_createsParentAndReturnsToken() throws Exception {
+        register(request("Olena.Koval@Gmail.com", "Spring2026", "067 123 45 67", true, "7a"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.expiresAt").isNotEmpty())
+                .andExpect(jsonPath("$.user.email").value("olena.koval@gmail.com"))
+                .andExpect(jsonPath("$.user.fullName").value("Олена Коваль"))
+                .andExpect(jsonPath("$.user.role").value("PARENT"))
+                .andExpect(jsonPath("$.user.mustChangePassword").value(false))
+                .andExpect(jsonPath("$.user.password").doesNotExist())
+                .andExpect(jsonPath("$.user.passwordHash").doesNotExist());
+
+        User user = userRepository.findByEmail("olena.koval@gmail.com").orElseThrow();
+        assertThat(user.getRole()).isEqualTo(Role.PARENT);
+        assertThat(user.getPhone()).isEqualTo("+380671234567");
+        assertThat(user.getPrivacyAcceptedAt()).isNotNull();
+        assertThat(user.getPasswordHash()).isNotEqualTo("Spring2026");
+        assertThat(passwordEncoder.matches("Spring2026", user.getPasswordHash())).isTrue();
+
+        ParentProfile profile = parentRepository.findByUserId(user.getId()).orElseThrow();
+        assertThat(profile.getChildren()).extracting(Child::getFullName, Child::getClassGroup)
+                .containsExactly(tuple("Іван Коваль", "7-А"));
+    }
+
+    @Test
+    @DisplayName("TC-02: e-mail already used (different case) returns 409 EMAIL_TAKEN")
+    void registerParent_whenEmailTakenInOtherCase_returns409() throws Exception {
+        User existing = TestUsers.parent();
+        existing.setEmail("olena.koval@gmail.com");
+        save(existing);
+
+        register(request("OLENA.KOVAL@gmail.com", "Spring2026", "0671234567", true, "7-А"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EMAIL_TAKEN"));
+    }
+
+    @Test
+    @DisplayName("TC-03: class group 13-А returns 400 VALIDATION_FAILED for that child")
+    void registerParent_whenClassGroupInvalid_returns400() throws Exception {
+        register(request("olena@gmail.com", "Spring2026", "0671234567", true, "13-А"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors['children[0].classGroup']").exists());
+    }
+
+    @Test
+    @DisplayName("TC-04: weak password 12345678 returns 400 PASSWORD_POLICY")
+    void registerParent_whenPasswordWeak_returns400() throws Exception {
+        register(request("olena@gmail.com", "12345678", "0671234567", true, "7-А"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PASSWORD_POLICY"));
+    }
+
+    @Test
+    @DisplayName("TC-05: without privacy consent returns 400 VALIDATION_FAILED")
+    void registerParent_whenPrivacyNotAccepted_returns400() throws Exception {
+        register(request("olena@gmail.com", "Spring2026", "0671234567", false, "7-А"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors.privacyAccepted").exists());
+    }
+
+    @Test
+    @DisplayName("BR-02: invalid phone returns 400 VALIDATION_FAILED for phone")
+    void registerParent_whenPhoneInvalid_returns400() throws Exception {
+        register(request("olena@gmail.com", "Spring2026", "12345", true, "7-А"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors.phone").exists());
+    }
+
+    @Test
+    @DisplayName("FR-AUTH-01: registration without children returns 400 VALIDATION_FAILED")
+    void registerParent_whenNoChildren_returns400() throws Exception {
+        String body = """
+                {"email": "olena@gmail.com", "password": "Spring2026", "fullName": "Олена Коваль",
+                 "phone": "0671234567", "privacyAccepted": true, "children": []}
+                """;
+        mockMvc.perform(post("/auth/register-parent").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.children").exists());
+    }
+
+    private ResultActions register(String body) throws Exception {
+        return mockMvc.perform(post("/auth/register-parent").contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private static String request(String email, String password, String phone, boolean privacy, String classGroup) {
+        return """
+                {
+                  "email": "%s",
+                  "password": "%s",
+                  "fullName": "Олена Коваль",
+                  "phone": "%s",
+                  "privacyAccepted": %s,
+                  "children": [ { "fullName": "Іван Коваль", "classGroup": "%s" } ]
+                }
+                """.formatted(email, password, phone, privacy, classGroup);
+    }
+}

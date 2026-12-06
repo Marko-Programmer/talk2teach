@@ -3,12 +3,10 @@ package com.marko.talk2teach.controller;
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
 import com.marko.talk2teach.dto.parent.ParentInfoResponse;
 import com.marko.talk2teach.dto.parent.ParentProfileResponse;
-import com.marko.talk2teach.dto.parent.ParentRegisterRequest;
 import com.marko.talk2teach.dto.parent.ParentUpdateRequest;
 import com.marko.talk2teach.service.ParentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,15 +18,6 @@ import java.util.List;
 public class ParentController {
 
     private final ParentService parentService;
-
-    // Create
-
-    @PostMapping("/create/{userId}")
-    public ResponseEntity<ParentProfileResponse> createParent(@Valid @RequestBody ParentRegisterRequest request,
-                                                               @PathVariable Long userId) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(parentService.createParent(request, userId));
-    }
 
     // Read
 
@@ -55,4 +44,4 @@ public class ParentController {
         return ResponseEntity.ok(parentService.updateParent(userId, request));
     }
 
-}
+}
