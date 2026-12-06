@@ -127,7 +127,9 @@ public MeetingResponse book(CurrentUser me, MeetingCreateRequest req) {
 - Bulk JPQL update (as in the current `updateStatusForExpiredMeetings`), using `LocalDateTime.now(clock)`.
 
 ### 5.4 Admin bootstrap (FR-ADM-10)
-On startup: if no user with role `ADMIN` exists and `T2T_BOOTSTRAP_ADMIN_EMAIL` / `T2T_BOOTSTRAP_ADMIN_PASSWORD` are set, create that admin with `mustChangePassword = true`. Log only "bootstrap admin created".
+On startup (`security/AdminBootstrap`): if no user with role `ADMIN` exists and `T2T_BOOTSTRAP_ADMIN_EMAIL` / `T2T_BOOTSTRAP_ADMIN_PASSWORD` are set, create that admin with `mustChangePassword = true`, full name "Адміністратор" and the e-mail trimmed and lower-cased. Log only "bootstrap admin created".
+- No admin and variables not set → log a warning and start normally.
+- Password breaks BR-03 → the app does not start (clear error message).
 
 ## 6. Gap analysis of the current code
 

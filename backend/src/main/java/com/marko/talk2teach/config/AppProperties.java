@@ -17,7 +17,8 @@ public record AppProperties(
         Security security,
         School school,
         Scheduler scheduler,
-        Cors cors
+        Cors cors,
+        BootstrapAdmin bootstrapAdmin
 ) {
 
     /** BR-16, BR-19 */
@@ -42,5 +43,12 @@ public record AppProperties(
 
     /** The only origin the browser may call the API from (docs/08 section 4). */
     public record Cors(String allowedOrigin) {
+    }
+
+    /**
+     * First admin created on startup when no admin exists (FR-ADM-10, docs/06 section 5.4).
+     * Empty values mean "not configured".
+     */
+    public record BootstrapAdmin(String email, String password) {
     }
 }
