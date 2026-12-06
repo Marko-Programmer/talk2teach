@@ -198,7 +198,7 @@ Each user story is split into backend (`BE`) and frontend (`FE`) tasks. Task ID 
 
 | ID | Area | Task | Sprint | Size |
 |---|---|---|---|---|
-| OPS-1 | DevOps | `backend-ci.yml` (`./mvnw verify`), branch protection on `master`, Dependabot | 1 | S |
+| OPS-1 | DevOps | `backend-ci.yml` (`./mvnw verify`), branch protection on `master` and `develop`, Dependabot | 1 | S |
 | OPS-2 | DevOps | `frontend-ci.yml` (`npm ci`, test, build) | 3 | S |
 | OPS-3 | DevOps | Backend Dockerfile; Render + Neon + Cloudflare Pages; demo environment with seed data | 3 | M |
 | OPS-4 | DevOps | Production environment, daily encrypted backup workflow, restore test (NFR-REL-01) | 4 | M |
