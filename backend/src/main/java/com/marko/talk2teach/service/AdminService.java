@@ -9,6 +9,7 @@ import com.marko.talk2teach.model.Role;
 import com.marko.talk2teach.model.User;
 import com.marko.talk2teach.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,11 +23,13 @@ public class AdminService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
     @Transactional
     public UserResponse createUser(UserCreateRequest request) {
         User newUser = userMapper.toCreateUser(request);
+        newUser.setPasswordHash(passwordEncoder.encode(request.password()));
         LocalDateTime now = LocalDateTime.now(clock);
         newUser.setCreatedAt(now);
         newUser.setUpdatedAt(now);

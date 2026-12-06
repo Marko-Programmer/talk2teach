@@ -12,8 +12,6 @@ public class UserMapper {
         User user = new User();
         user.setEmail(userCreateRequest.email());
         user.setFullName(userCreateRequest.fullName());
-        // Still plain text: BCrypt hashing comes with the Spring Security task.
-        user.setPasswordHash(userCreateRequest.password());
         user.setRole(userCreateRequest.role());
         return user;
     }
