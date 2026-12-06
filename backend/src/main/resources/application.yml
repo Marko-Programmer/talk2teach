@@ -55,3 +55,7 @@ talk2teach:
     complete-meetings-cron: "0 */15 * * * *"
   cors:
     allowed-origin: ${T2T_FRONTEND_ORIGIN:http://localhost:4200}
+  # First admin, created on startup only if there is no admin yet (docs/06 section 5.4).
+  bootstrap-admin:
+    email: ${T2T_BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${T2T_BOOTSTRAP_ADMIN_PASSWORD:}

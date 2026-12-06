@@ -87,7 +87,7 @@ class JwtServiceTest {
 
     private static AppProperties properties(String secret) {
         AppProperties.Security security = new AppProperties.Security(secret, Duration.ofHours(8), 5, Duration.ofMinutes(15));
-        return new AppProperties(KYIV, null, null, security, null, null, null);
+        return new AppProperties(KYIV, null, null, security, null, null, null, null);
     }
 
     private static User user(Long id, Role role, boolean mustChangePassword) {
