@@ -43,6 +43,8 @@ talk2teach:
     min-length: 5m
     max-length: 60m
   security:
+    # Required, no default: the app does not start without it (docs/10 section 3).
+    jwt-secret: ${T2T_JWT_SECRET}
     jwt-ttl: 8h
     max-failed-logins: 5
     lock-duration: 15m
@@ -51,3 +53,5 @@ talk2teach:
   scheduler:
     # every 15 minutes (second minute hour day month weekday)
     complete-meetings-cron: "0 */15 * * * *"
+  cors:
+    allowed-origin: ${T2T_FRONTEND_ORIGIN:http://localhost:4200}

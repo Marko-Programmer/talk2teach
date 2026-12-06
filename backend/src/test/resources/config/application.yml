@@ -1,0 +1,5 @@
+# Extra settings for tests only. Spring reads config/application.yml on top of application.yml,
+# so tests do not depend on a local .env. This secret is a public test value, never used outside tests.
+talk2teach:
+  security:
+    jwt-secret: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=

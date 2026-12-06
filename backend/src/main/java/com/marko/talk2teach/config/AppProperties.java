@@ -16,7 +16,8 @@ public record AppProperties(
         Slots slots,
         Security security,
         School school,
-        Scheduler scheduler
+        Scheduler scheduler,
+        Cors cors
 ) {
 
     /** BR-16, BR-19 */
@@ -27,8 +28,8 @@ public record AppProperties(
     public record Slots(int maxDaysAhead, int maxPerBatch, Duration minLength, Duration maxLength) {
     }
 
-    /** BR-06, BR-07 */
-    public record Security(Duration jwtTtl, int maxFailedLogins, Duration lockDuration) {
+    /** BR-06, BR-07. {@code jwtSecret} is base64 of at least 32 random bytes (T2T_JWT_SECRET). */
+    public record Security(String jwtSecret, Duration jwtTtl, int maxFailedLogins, Duration lockDuration) {
     }
 
     /** BR-27 */
@@ -37,5 +38,9 @@ public record AppProperties(
 
     /** BR-24 */
     public record Scheduler(String completeMeetingsCron) {
+    }
+
+    /** The only origin the browser may call the API from (docs/08 section 4). */
+    public record Cors(String allowedOrigin) {
     }
 }
