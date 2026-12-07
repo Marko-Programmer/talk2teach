@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: talk2teach
+  # Local runs use the dev profile; production sets SPRING_PROFILES_ACTIVE=prod.
+  profiles:
+    default: dev
+  # Local secrets come from a git-ignored .env file (see .env.example in the repo root).
+  # In production the same names are set as real environment variables.
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
+  datasource:
+    url: ${T2T_DB_URL:jdbc:postgresql://localhost:5432/talk2teach_dev}
+    username: ${T2T_DB_USER:postgres}
+    password: ${T2T_DB_PASSWORD}
+  # Flyway owns the schema (db/migration); Hibernate only checks that entities match it.
+  flyway:
+    locations: classpath:db/migration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+server:
+  servlet:
+    # /api on the beginning of the link
+    context-path: /api
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Business values (docs/03-domain-model.md section 5). The school can change them without code changes.
+talk2teach:
+  timezone: ${T2T_TIMEZONE:Europe/Kyiv}
+  booking:
+    min-lead-time: 2h
+    max-planned-per-parent: 10
+  slots:
+    max-days-ahead: 60
+    max-per-batch: 30
+    min-length: 5m
+    max-length: 60m
+  security:
+    # Required, no default: the app does not start without it (docs/10 section 3).
+    jwt-secret: ${T2T_JWT_SECRET}
+    jwt-ttl: 8h
+    max-failed-logins: 5
+    lock-duration: 15m
+  school:
+    last-grade: 11
+  scheduler:
+    # every 15 minutes (second minute hour day month weekday)
+    complete-meetings-cron: "0 */15 * * * *"
+  cors:
+    allowed-origin: ${T2T_FRONTEND_ORIGIN:http://localhost:4200}
+  # First admin, created on startup only if there is no admin yet (docs/06 section 5.4).
+  bootstrap-admin:
+    email: ${T2T_BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${T2T_BOOTSTRAP_ADMIN_PASSWORD:}

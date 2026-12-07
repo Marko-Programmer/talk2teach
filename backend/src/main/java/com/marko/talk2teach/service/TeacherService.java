@@ -1,27 +1,26 @@
 package com.marko.talk2teach.service;
 
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
-import com.marko.talk2teach.dto.teacher.TeacherInfoResponse;
 import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
-import com.marko.talk2teach.dto.teacher.TeacherRegisterRequest;
+import com.marko.talk2teach.dto.teacher.TeacherSummaryResponse;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
 import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
-import com.marko.talk2teach.exception.ResourceNotFoundException;
+import com.marko.talk2teach.exception.ApiException;
+import com.marko.talk2teach.exception.ErrorCode;
 import com.marko.talk2teach.mapper.MeetingMapper;
 import com.marko.talk2teach.mapper.TeacherMapper;
 import com.marko.talk2teach.mapper.TimeSlotMapper;
 import com.marko.talk2teach.model.Meeting;
 import com.marko.talk2teach.model.TeacherProfile;
 import com.marko.talk2teach.model.TimeSlot;
-import com.marko.talk2teach.model.User;
 import com.marko.talk2teach.repository.MeetingRepository;
 import com.marko.talk2teach.repository.TeacherRepository;
 import com.marko.talk2teach.repository.TimeSlotRepository;
-import com.marko.talk2teach.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -30,8 +29,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class TeacherService {
-
-    private final UserRepository userRepository;
 
     private final TeacherRepository teacherRepository;
     private final TeacherMapper teacherMapper;
@@ -42,40 +39,31 @@ public class TeacherService {
     private final MeetingRepository meetingRepository;
     private final MeetingMapper meetingMapper;
 
-    // Create
-
-    @Transactional
-    public TeacherProfileResponse createTeacher(TeacherRegisterRequest request, Long userId) {
-        User existingUser = userRepository.getById(userId);
-
-        TeacherProfile teacherProfile = teacherMapper.toTeacherProfile(request, existingUser);
-
-        return teacherMapper.toTeacherProfileResponse(teacherRepository.save(teacherProfile));
-    }
+    private final Clock clock;
 
     // Read
 
     @Transactional(readOnly = true)
-    public List<TeacherInfoResponse> searchTeachers(List<String> subjects, String fullName) {
+    public List<TeacherSummaryResponse> searchTeachers(List<String> subjects, String fullName) {
         List<TeacherProfile> teachers = teacherRepository.findWithFilter(subjects, fullName);
 
         return teachers.stream()
-                .map(teacherMapper::toTeacherInfoResponse)
+                .map(teacherMapper::toTeacherSummaryResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public TeacherInfoResponse getTeacherById(Long teacherId) {
+    public TeacherSummaryResponse getTeacherById(Long teacherId) {
         TeacherProfile teacherProfile = teacherRepository.findById(teacherId)
-                .orElseThrow(() -> new ResourceNotFoundException("Teacher with ID " + teacherId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with ID " + teacherId + " not found"));
 
-        return teacherMapper.toTeacherInfoResponse(teacherProfile);
+        return teacherMapper.toTeacherSummaryResponse(teacherProfile);
     }
 
     @Transactional(readOnly = true)
     public TeacherProfileResponse getMyProfile(Long userId) {
         TeacherProfile teacherProfile = teacherRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Teacher with User ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with User ID " + userId + " not found"));
 
         return teacherMapper.toTeacherProfileResponse(teacherProfile);
     }
@@ -96,10 +84,10 @@ public class TeacherService {
         if (date != null) {
             LocalDateTime startOfDay = date.atStartOfDay();
             LocalDateTime endOfDay = date.atTime(LocalTime.MAX);
-            meetings = meetingRepository.findByTimeSlot_Teacher_UserIdAndTimeSlot_StartDateTimeBetween(
+            meetings = meetingRepository.findBySlot_Teacher_UserIdAndSlot_StartAtBetween(
                     userId, startOfDay, endOfDay);
         } else {
-            meetings = meetingRepository.findByTimeSlot_Teacher_UserId(userId);
+            meetings = meetingRepository.findBySlot_Teacher_UserId(userId);
         }
 
         return meetings.stream()
@@ -112,11 +100,12 @@ public class TeacherService {
     @Transactional
     public TeacherProfileResponse updateTeacher(Long userId, TeacherUpdateRequest request) {
         TeacherProfile existingProfile = teacherRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Teacher with User ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with User ID " + userId + " not found"));
 
         teacherMapper.updateTeacherFromRequest(existingProfile, request);
+        existingProfile.getUser().setUpdatedAt(LocalDateTime.now(clock));
 
         return teacherMapper.toTeacherProfileResponse(existingProfile);
     }
 
-}
+}

@@ -12,11 +12,11 @@ backend/                                  (today: talk2teach/ — renamed in Spr
     ├── main/java/com/marko/talk2teach/
     │   ├── Talk2teachApplication.java
     │   ├── config/        AppProperties (talk2teach.*), ClockConfig, OpenApiConfig, CorsConfig
-    │   ├── security/      SecurityConfig, JwtService, JwtAuthFilter, CurrentUser, PasswordChangeFilter, AdminBootstrap
+    │   ├── security/      SecurityConfig, JwtConfig, JwtService, CurrentUserJwtConverter (JWT → CurrentUser), CurrentUser, PasswordChangeFilter, SecurityErrorHandler, AdminBootstrap, PasswordPolicy (BR-03), TemporaryPasswords (BR-08)
     │   ├── controller/    AuthController, ParentController, TeacherController, TeacherSlotController,
     │   │                  MeetingController, AdminController
     │   ├── service/       AuthService, ParentService, TeacherService, SlotService, SlotGenerator,
-    │   │                  MeetingService, AdminService, RolloverService, ClassGroups (helper)
+    │   │                  MeetingService, AdminService, RolloverService, ClassGroups + Phones (normalisation helpers)
     │   ├── repository/
     │   ├── model/         entities + enums
     │   ├── dto/           <feature>/ *Request, *Response records
@@ -68,7 +68,7 @@ The layered-by-type structure of the existing code is kept ([ADR-0002](adr/0002-
 
 ```java
 public enum ErrorCode {
-    VALIDATION_FAILED(400), BUSINESS_RULE_VIOLATION(400), PASSWORD_POLICY(400), OLD_PASSWORD_INCORRECT(400),
+    VALIDATION_FAILED(400), BUSINESS_RULE_VIOLATION(400), PASSWORD_POLICY(400), OLD_PASSWORD_INCORRECT(400), BAD_REQUEST(400),
     UNAUTHENTICATED(401), INVALID_CREDENTIALS(401), FORBIDDEN(403), PASSWORD_CHANGE_REQUIRED(403),
     NOT_FOUND(404), EMAIL_TAKEN(409), SLOT_NOT_AVAILABLE(409), SLOT_OVERLAP(409), SLOT_BOOKED(409),
     DUPLICATE_MEETING(409), MEETING_LIMIT(409), MEETING_NOT_CANCELLABLE(409), HOMEROOM_TAKEN(409),
@@ -90,8 +90,8 @@ public class ApiException extends RuntimeException {
 - **Flyway** owns the schema ([ADR-0011](adr/0011-flyway-migrations.md)); `spring.jpa.hibernate.ddl-auto=validate`.
 - Files: `V{NNN}__{snake_case_description}.sql`, never edited after merge — fix with a new migration.
 - `V001__init.sql` creates the full schema of [03](03-domain-model.md) including the partial unique index and FKs with the listed `ON DELETE` rules.
-- Local data: `R__dev_seed.sql` (repeatable, loaded only with profile `dev`): 1 admin, 5 teachers, 10 parents, slots for the next 2 weeks.
-- Local development database: **`talk2teach_dev`** (default in `application.properties`, `.env.example`, `docker-compose.yml`). Create it once: `CREATE DATABASE talk2teach_dev;`
+- Local data: `db/dev/R__dev_seed.sql` (repeatable, loaded only with profile `dev` via `spring.flyway.locations` in `application-dev.yml`): 1 admin, 5 teachers, 10 parents, slots for the next 2 weeks. All test users have the password `Test1234!`. The script first deletes all data and runs again whenever the file changes.
+- Local development database: **`talk2teach_dev`** (default in `application.yml`, `.env.example`, `docker-compose.yml`). Create it once: `CREATE DATABASE talk2teach_dev;`
 - The old databases `talk2teach` / `talk2teach_v2` contain only test data and are **not migrated**.
 
 ## 5. Implementation notes for tricky parts
@@ -127,7 +127,9 @@ public MeetingResponse book(CurrentUser me, MeetingCreateRequest req) {
 - Bulk JPQL update (as in the current `updateStatusForExpiredMeetings`), using `LocalDateTime.now(clock)`.
 
 ### 5.4 Admin bootstrap (FR-ADM-10)
-On startup: if no user with role `ADMIN` exists and `T2T_BOOTSTRAP_ADMIN_EMAIL` / `T2T_BOOTSTRAP_ADMIN_PASSWORD` are set, create that admin with `mustChangePassword = true`. Log only "bootstrap admin created".
+On startup (`security/AdminBootstrap`): if no user with role `ADMIN` exists and `T2T_BOOTSTRAP_ADMIN_EMAIL` / `T2T_BOOTSTRAP_ADMIN_PASSWORD` are set, create that admin with `mustChangePassword = true`, full name "Адміністратор" and the e-mail trimmed and lower-cased. Log only "bootstrap admin created".
+- No admin and variables not set → log a warning and start normally.
+- Password breaks BR-03 → the app does not start (clear error message).
 
 ## 6. Gap analysis of the current code
 
@@ -137,9 +139,9 @@ State of `talk2teach/` as of 31.03.2026, compared with this documentation. Each 
 |---|---|---|---|---|
 | GAP-01 | Security | No Spring Security dependency, `security/` package empty, `AuthService`/`AuthController` are comments only | Implement [08](08-security-and-privacy.md) | 🔴 blocker |
 | GAP-02 | Security | Passwords stored and compared **in plain text** (`UserService.changePassword`, `AdminService.createUser`) | BCrypt `PasswordEncoder` everywhere | 🔴 blocker |
-| GAP-03 | Security | Every endpoint takes `userId` from the path → anyone can act as anyone | `CurrentUser` from token; "me" endpoints ([05 §5](05-api-contract.md#5-mapping-from-current-endpoints)) | 🔴 blocker |
-| GAP-04 | Security | `GET /timeslots`, `GET /meetings/search`, `GET /parent/{id}` expose all data | Remove or restrict to admin | 🔴 |
-| GAP-05 | Bug | `AuthController` maps `/api/auth` while context path is already `/api` → `/api/api/auth` | Map `/auth` | 🟠 |
+| GAP-03 | Security | Every endpoint takes `userId` from the path → anyone can act as anyone | `CurrentUser` from token; "me" endpoints ([05 §5](05-api-contract.md#5-mapping-from-current-endpoints)) | 🔴 blocker — ✅ fixed (F-BE-7) |
+| GAP-04 | Security | `GET /timeslots`, `GET /meetings/search`, `GET /parent/{id}` expose all data | Remove or restrict to admin | 🔴 — ✅ fixed (F-BE-7) |
+| GAP-05 | Bug | `AuthController` maps `/api/auth` while context path is already `/api` → `/api/api/auth` | Map `/auth` | 🟠 — ✅ fixed (F-BE-7) |
 | GAP-06 | Bug | Booking does not check that the child belongs to the parent | BR-17 | 🔴 |
 | GAP-07 | Bug | Booking: no lead-time / past-slot check, no BR-18/BR-19 | §5.1 | 🟠 |
 | GAP-08 | Concurrency | `isBooked` check-then-set without locking → double booking possible | `status` + `@Version` + partial unique index ([ADR-0007](adr/0007-slot-status-and-locking.md)) | 🔴 |

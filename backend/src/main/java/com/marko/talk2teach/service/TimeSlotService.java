@@ -2,9 +2,10 @@ package com.marko.talk2teach.service;
 
 import com.marko.talk2teach.dto.timeslot.TimeSlotRequest;
 import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
-import com.marko.talk2teach.exception.ResourceNotFoundException;
-import com.marko.talk2teach.exception.TimeSlotAlreadyBookedException;
+import com.marko.talk2teach.exception.ApiException;
+import com.marko.talk2teach.exception.ErrorCode;
 import com.marko.talk2teach.mapper.TimeSlotMapper;
+import com.marko.talk2teach.model.SlotStatus;
 import com.marko.talk2teach.model.TeacherProfile;
 import com.marko.talk2teach.model.TimeSlot;
 import com.marko.talk2teach.repository.TeacherRepository;
@@ -15,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,14 +30,17 @@ public class TimeSlotService {
 
     private final TeacherRepository teacherRepository;
 
+    private final Clock clock;
+
     //    CREATE
 
     @Transactional
     public TimeSlotResponse createTimeSlot(Long userId, TimeSlotRequest timeSlotRequest) {
         TeacherProfile teacher = teacherRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Teacher with User ID " + userId + " not found"));
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Teacher with User ID " + userId + " not found"));
 
         TimeSlot timeSlot = timeSlotMapper.toTimeSlot(timeSlotRequest, teacher);
+        timeSlot.setCreatedAt(LocalDateTime.now(clock));
 
         TimeSlot savedSlot = timeSlotRepository.save(timeSlot);
 
@@ -44,21 +50,8 @@ public class TimeSlotService {
     //    READ
 
     @Transactional(readOnly = true)
-    public List<TimeSlotResponse> getAllTimeSlots() {
-        return timeSlotRepository.findAll().stream().map(timeSlotMapper::toResponse).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public TimeSlotResponse getTimeSlotById(Long id) {
-        TimeSlot response = timeSlotRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("TimeSlot with ID " + id + " not found"));
-
-        return timeSlotMapper.toResponse(response);
-    }
-
-    @Transactional(readOnly = true)
-    public List<TimeSlotResponse> getAvailableSlots(Long userId) {
-        List<TimeSlot> timeSlots = timeSlotRepository.findByTeacher_UserIdAndIsBookedFalse(userId);
+    public List<TimeSlotResponse> getAvailableSlots(Long teacherId) {
+        List<TimeSlot> timeSlots = timeSlotRepository.findByTeacher_IdAndStatus(teacherId, SlotStatus.AVAILABLE);
 
         return timeSlots.stream()
                 .map(timeSlotMapper::toResponse)
@@ -68,12 +61,14 @@ public class TimeSlotService {
     //    DELETE
 
     @Transactional
-    public void deleteTimeSlot(Long id) {
+    public void deleteTimeSlot(Long userId, Long id) {
+        // Load + ownership: someone else's slot looks the same as a missing one
         TimeSlot timeSlot = timeSlotRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("TimeSlot with ID " + id + " not found"));
+                .filter(slot -> slot.getTeacher().getUser().getId().equals(userId))
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "TimeSlot with ID " + id + " not found"));
 
-        if (timeSlot.getIsBooked()) {
-            throw new TimeSlotAlreadyBookedException("Cannot delete a booked time slot ID: " + id);
+        if (timeSlot.getStatus() == SlotStatus.BOOKED) {
+            throw new ApiException(ErrorCode.SLOT_BOOKED, "BR-15: cannot delete booked time slot " + id);
         }
 
         timeSlotRepository.delete(timeSlot);
@@ -82,4 +77,4 @@ public class TimeSlotService {
 
 
 
-}
+}

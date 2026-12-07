@@ -23,14 +23,38 @@ Git-ignored: `.env`, `target/`, `node_modules/`, `.angular/`, `.idea/`, `*.dump`
 The old folder **Talk2Teach OLD** is not part of the repository; after the frontend migration ([07 §7](07-frontend-guide.md#7-reusing-the-old-prototype-talk2teach-old)) it is archived as a zip outside the project.
 
 ### Branches
-- `main` — always deployable; protected: PR required, CI must pass.
-- `feature/<issue>-<short-name>`, `fix/<issue>-<short-name>`, `docs/<short-name>`.
-- Squash merge; commit message = PR title in Conventional Commits style: `feat(booking): reject duplicate meeting per day (BR-18)`.
-- Releases are Git tags `v0.1.0`, `v0.2.0` … `v1.0.0` with a short changelog in the GitHub release.
+Two long-lived branches:
+
+| Branch | Purpose | Receives |
+|---|---|---|
+| `develop` | Integration branch, **default branch** on GitHub. All work goes here. | Squash-merged PRs from short-lived branches |
+| `master` | Released code only; what is deployed. Every commit on it is a release. | One PR `develop → master` at the end of each sprint |
+
+```mermaid
+%%{init: {'gitGraph': {'mainBranchName': 'master'}}}%%
+gitGraph
+    commit id: "v0.0"
+    branch develop
+    checkout develop
+    commit id: "feat: F-BE-1 (squash)"
+    commit id: "feat: F-BE-2 (squash)"
+    checkout master
+    merge develop id: "release v0.1.0" tag: "v0.1.0"
+```
+
+- Short-lived branches start from an up-to-date `develop` and are named `<type>/<issue-number>-<short-name>`:
+  - `<type>`: `feature`, `fix`, `docs`, `chore`;
+  - `<issue-number>`: the GitHub issue the branch works on (for a PR that closes several issues — the main one);
+  - `<short-name>`: 2–4 English words in kebab-case that say what changes.
+  - Examples: `feature/167-account-details-redesign`, `fix/73-double-booking`, `docs/80-api-errors`.
+- Feature PRs → `develop`, **squash merge**; commit message = PR title in Conventional Commits style: `feat(booking): reject duplicate meeting per day (BR-18)`.
+- Release at sprint end: PR `develop → master` titled `release: v0.N.0`, **merge commit** (not squash, so both branches keep the same history); then tag `v0.N.0` on `master` and a GitHub release with a short changelog.
+- Hotfix (production bug that cannot wait): `fix/<issue-number>-<short-name>` from `master` → PR into `master` + tag `v0.N.1`, then merge `master` back into `develop`.
+- Both branches are protected: PR required, CI must pass (OPS-1).
 
 ## 2. Local development
 
-Prerequisites: JDK 21, Node 22 LTS, Docker Desktop.
+Prerequisites: JDK 21, Node 24 LTS, Docker Desktop.
 
 ```bash
 cp .env.example .env               # fill in local values
@@ -42,6 +66,8 @@ docker compose up --build
 ```
 
 Local database: `talk2teach_dev` (created by `docker compose`, or once by hand in your own PostgreSQL: `CREATE DATABASE talk2teach_dev;`).
+
+Profile `dev` is the default (`spring.profiles.default=dev`), so a plain `./mvnw spring-boot:run` or a run from the IDE uses it. Production sets `SPRING_PROFILES_ACTIVE=prod` (Swagger UI and SQL logging off).
 
 Profile `dev`: seed data (`R__dev_seed.sql`), Swagger UI on, SQL logging on, CORS for `localhost:4200`.
 
@@ -65,10 +91,10 @@ All environment-specific values are environment variables (12-factor). Defaults 
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| `backend-ci.yml` | PR + push to `main`, path `backend/**` | `./mvnw verify` (unit + Testcontainers tests), JaCoCo report artifact |
-| `frontend-ci.yml` | PR + push to `main`, path `frontend/**` | `npm ci`, `ng lint` (S), `npm test`, `ng build` |
-| `deploy.yml` | push to `main` after CI success | Backend: call Render deploy hook (Render builds the Dockerfile). Frontend: Cloudflare Pages builds from `main` automatically |
-| Dependabot | weekly | Maven, npm, GitHub Actions updates |
+| `backend-ci.yml` | PR + push to `develop` / `master`, path `backend/**` | `./mvnw verify` (unit + Testcontainers tests), JaCoCo report artifact |
+| `frontend-ci.yml` | PR + push to `develop` / `master`, path `frontend/**` | `npm ci`, `ng lint` (S), `npm test`, `ng build` |
+| `deploy.yml` | push to `master` (= release) after CI success | Backend: call Render deploy hook (Render builds the Dockerfile). Frontend: Cloudflare Pages builds from `master` automatically |
+| Dependabot | monthly | Maven, npm, GitHub Actions updates: one grouped PR per ecosystem into `develop`; major versions of Maven and npm packages are ignored and upgraded manually as planned tasks. Security updates come immediately, independent of the schedule |
 
 ## 5. Hosting
 

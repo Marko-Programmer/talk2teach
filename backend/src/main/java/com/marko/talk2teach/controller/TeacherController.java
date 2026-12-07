@@ -1,79 +1,73 @@
 package com.marko.talk2teach.controller;
 
 import com.marko.talk2teach.dto.meeting.MeetingResponse;
-import com.marko.talk2teach.dto.teacher.TeacherInfoResponse;
 import com.marko.talk2teach.dto.teacher.TeacherProfileResponse;
-import com.marko.talk2teach.dto.teacher.TeacherRegisterRequest;
+import com.marko.talk2teach.dto.teacher.TeacherSummaryResponse;
 import com.marko.talk2teach.dto.teacher.TeacherUpdateRequest;
-import com.marko.talk2teach.dto.timeslot.TimeSlotResponse;
+import com.marko.talk2teach.security.CurrentUser;
 import com.marko.talk2teach.service.TeacherService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Teacher directory for parents and admins, and the teacher's own cabinet (docs/05 section 3.3).
+ * Slots are in {@link TeacherSlotController}.
+ */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/teacher")
+@RequestMapping("/teachers")
 public class TeacherController {
 
     private final TeacherService teacherService;
 
-    // Create
-
-    @PostMapping("/create/{userId}")
-    public ResponseEntity<TeacherProfileResponse> createTeacher(@Valid @RequestBody TeacherRegisterRequest request,
-                                                                @PathVariable Long userId) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(teacherService.createTeacher(request, userId));
-    }
-
-    // Read
+    // ===== Directory (no e-mail, no phone) =====
 
     @GetMapping
-    public ResponseEntity<List<TeacherInfoResponse>> searchTeachers(
-            @RequestParam(required = false) List<String> subjects,
-            @RequestParam(required = false) String fullName
-     ) {
-        List<TeacherInfoResponse> response = teacherService.searchTeachers(subjects, fullName);
-        return ResponseEntity.ok(response);
-     }
+    @PreAuthorize("hasAnyRole('PARENT', 'ADMIN')")
+    public List<TeacherSummaryResponse> searchTeachers(@RequestParam(required = false) List<String> subjects,
+                                                       @RequestParam(required = false) String fullName) {
+        return teacherService.searchTeachers(subjects, fullName);
+    }
 
     @GetMapping("/{teacherId}")
-    public ResponseEntity<TeacherInfoResponse> getTeacherById(@PathVariable Long teacherId) {
-        return ResponseEntity.ok(teacherService.getTeacherById(teacherId));
+    @PreAuthorize("hasAnyRole('PARENT', 'ADMIN')")
+    public TeacherSummaryResponse getTeacherById(@PathVariable Long teacherId) {
+        return teacherService.getTeacherById(teacherId);
     }
 
-    @GetMapping("/profile/{userId}")
-    public ResponseEntity<TeacherProfileResponse> getMyProfile(@PathVariable Long userId) {
-        return ResponseEntity.ok(teacherService.getMyProfile(userId));
+    // ===== Own cabinet =====
+
+    @GetMapping("/me")
+    @PreAuthorize("hasRole('TEACHER')")
+    public TeacherProfileResponse getMyProfile(@AuthenticationPrincipal CurrentUser me) {
+        return teacherService.getMyProfile(me.id());
     }
 
-    @GetMapping("/{userId}/timeslots")
-    public ResponseEntity<List<TimeSlotResponse>> getMySlots(@PathVariable Long userId) {
-        return ResponseEntity.ok(teacherService.getMySlots(userId));
+    @PatchMapping("/me")
+    @PreAuthorize("hasRole('TEACHER')")
+    public TeacherProfileResponse updateMyProfile(@AuthenticationPrincipal CurrentUser me,
+                                                  @Valid @RequestBody TeacherUpdateRequest request) {
+        return teacherService.updateTeacher(me.id(), request);
     }
 
-    @GetMapping("/{userId}/meetings")
-    public ResponseEntity<List<MeetingResponse>> getMyMeetings(@PathVariable Long userId,
-                                                               @RequestParam(required = false)
-                                  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        return ResponseEntity.ok(teacherService.getMyMeetings(userId, date));
+    @GetMapping("/me/meetings")
+    @PreAuthorize("hasRole('TEACHER')")
+    public List<MeetingResponse> getMyMeetings(@AuthenticationPrincipal CurrentUser me,
+                                               @RequestParam(required = false)
+                                               @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return teacherService.getMyMeetings(me.id(), date);
     }
-
-    // Update
-
-    @PatchMapping("/{userId}/update")
-    public ResponseEntity<TeacherProfileResponse> updateTeacher(@PathVariable Long userId,
-                                                @Valid @RequestBody TeacherUpdateRequest request) {
-        return ResponseEntity.ok(teacherService.updateTeacher(userId, request));
-    }
-
-
-
 }

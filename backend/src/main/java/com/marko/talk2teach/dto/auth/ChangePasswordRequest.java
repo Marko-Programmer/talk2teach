@@ -1,16 +1,16 @@
 package com.marko.talk2teach.dto.auth;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
+/** docs/05 section 4.1. The password rule (BR-03) is checked in AuthService. */
 public record ChangePasswordRequest(
         @NotBlank
         String oldPassword,
 
         @NotBlank
-        @Size(min = 4)
         String newPassword,
 
         @NotBlank
         String confirmPassword
-) {}
+) {
+}

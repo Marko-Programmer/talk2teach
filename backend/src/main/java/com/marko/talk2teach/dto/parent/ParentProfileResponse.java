@@ -6,7 +6,6 @@ import java.util.List;
 
 public record ParentProfileResponse(
         Long userId,
-        String username,
 
         Long profileId,
         String fullName,

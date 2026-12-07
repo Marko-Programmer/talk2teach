@@ -69,7 +69,7 @@ Priority (MoSCoW): **M** = must (MVP), **S** = should (MVP if time allows), **C*
 | FR-ADM-01 | An admin can create a teacher account (e-mail, full name, phone, subjects, classrooms, homeroom class) with a generated temporary password shown once. | M | BR-08, BR-09 |
 | FR-ADM-02 | An admin can create another admin account. | M | BR-08 |
 | FR-ADM-03 | An admin can list and search users by role, name, e-mail and active state. | M | — |
-| FR-ADM-04 | An admin can reset any user's password to a new temporary one. | M | BR-08 |
+| FR-ADM-04 | An admin can reset any user's password to a new temporary one. The reset also lifts a login lock (BR-07). Not for the admin's own account (they use change password). | M | BR-08 |
 | FR-ADM-05 | An admin can deactivate and reactivate a user. A deactivated user cannot log in; their future meetings are cancelled. | M | BR-25, BR-26 |
 | FR-ADM-06 | An admin can change a user's e-mail. | S | BR-01 |
 | FR-ADM-07 | An admin can view all meetings for a date (school-wide overview). | S | — |
